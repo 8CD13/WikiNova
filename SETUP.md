@@ -16,3 +16,6 @@
 
 ### Profile update (usernames, avatars, favourites)
 If you already ran `schema.sql`, open the D1 console and run `migrate_002_profile.sql` once. Until you do, sign-in keeps working but usernames, avatars and favourites will not save. Fresh databases: run `schema.sql`, then `migrate_002_profile.sql`.
+
+### Custom profile pictures
+Run `migrate_003_avatar_image.sql` once in the D1 console (after `migrate_002_profile.sql`).

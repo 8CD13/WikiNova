@@ -13,6 +13,14 @@ export async function onRequestPut({ request, env }) {
       if (!/^a([0-9]|1[01])$/.test(String(b.avatar))) return json({ error: "Unknown avatar." }, 400);
       await env.DB.prepare("UPDATE users SET avatar = ? WHERE id = ?").bind(b.avatar, u.id).run();
       u.avatar = b.avatar;
+      if (u.avatarImg) { await env.DB.prepare("UPDATE users SET avatar_img = NULL WHERE id = ?").bind(u.id).run(); u.avatarImg = null; }
+    }
+    if (b.avatarImg !== undefined) {
+      // Custom picture: a small square JPEG/WebP made in the browser, stored as a data URL. Only ever shown to its owner.
+      const d = b.avatarImg === null ? null : String(b.avatarImg);
+      if (d !== null && (d.length > 60000 || !/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(d))) return json({ error: "That image could not be used." }, 400);
+      await env.DB.prepare("UPDATE users SET avatar_img = ? WHERE id = ?").bind(d, u.id).run();
+      u.avatarImg = d;
     }
     if (b.username !== undefined) {
       const name = String(b.username).trim();

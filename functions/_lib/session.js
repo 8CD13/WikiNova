@@ -27,17 +27,24 @@ export async function getUser(env, req) {
   const now = Math.floor(Date.now() / 1000), h = await sha256(t);
   try {
     const r = await env.DB.prepare(
-      "SELECT u.id, u.email, u.name, u.username, u.avatar, u.username_changed_at AS changedAt FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?"
+      "SELECT u.id, u.email, u.name, u.username, u.avatar, u.avatar_img AS avatarImg, u.username_changed_at AS changedAt FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?"
     ).bind(h, now).first();
     return r || null;
   } catch {
+   try {
+    const r = await env.DB.prepare(
+      "SELECT u.id, u.email, u.name, u.username, u.avatar, u.username_changed_at AS changedAt FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?"
+    ).bind(h, now).first();
+    return r || null;
+   } catch {
     const r = await env.DB.prepare(
       "SELECT u.id, u.email, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?"
     ).bind(h, now).first();
     return r ? { ...r, username: null, avatar: null, changedAt: null } : null;
+   }
   }
 }
-export const publicUser = (u) => ({ email: u.email, name: u.name, username: u.username || null, avatar: u.avatar || null, changedAt: u.changedAt || null });
+export const publicUser = (u) => ({ email: u.email, name: u.name, username: u.username || null, avatar: u.avatar || null, img: u.avatarImg || null, changedAt: u.changedAt || null });
 // Reject cross-site state-changing requests.
 export const sameOrigin = (req) => {
   const o = req.headers.get("origin");
