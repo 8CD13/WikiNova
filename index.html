@@ -87,9 +87,9 @@ nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;max-width:1100px
 .row .n{font:400 2rem/1 var(--serif);color:var(--c)}.row h3{font-size:1.3rem}.row small{font:400 .72rem var(--mono);color:var(--ink3)}
 .tag{display:inline-flex;align-items:center;gap:8px;font:500 .78rem var(--sans);color:var(--c)}.tag::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c);rotate:45deg}
 /* additive */
-.mast{display:grid;grid-template-columns:1fr minmax(300px,420px);gap:48px;align-items:center;padding:62px 0 34px}
-.mast h1{font-size:clamp(2.6rem,7vw,5rem);margin:10px 0 12px}
-.cap{color:var(--ink2);margin:0;font-size:.98rem}sub{line-height:0;font-size:.75em}.cap .fm{font-family:var(--mono);font-size:.82rem;color:var(--gold);white-space:nowrap}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:48px;align-items:center;padding:62px 0 34px}
+.mast>div{min-width:0}.mast h1{font-size:clamp(2.6rem,7vw,5rem);margin:10px 0 12px;overflow-wrap:break-word}
+.cap{color:var(--ink2);margin:0;font-size:.98rem;overflow-wrap:anywhere}sub{line-height:0;font-size:.75em}.cap .fm{font-family:var(--mono);font-size:.82rem;color:var(--gold);overflow-wrap:anywhere}
 .gauge{display:block;text-decoration:none;color:var(--ink);padding:22px 24px 18px;border-radius:24px;transition:transform .25s}.gauge:hover{transform:translateY(-3px)}
 .gauge .big{display:flex;align-items:baseline;gap:10px}.gauge .big b{font:400 4.4rem/1 var(--serif);color:var(--c)}.gauge .big span{color:var(--ink3);font-size:.9rem}
 .gauge .rail{margin-top:30px;height:8px}.gauge .rail b{position:absolute;top:50%;width:0;height:0;margin:-4px 0 0 -7px;border:7px solid transparent;border-top:0;border-bottom:11px solid var(--ink);translate:0 14px;filter:drop-shadow(0 0 6px var(--c))}
@@ -144,7 +144,7 @@ body{padding-bottom:92px}.brand img{height:26px}.brand small{font-size:.6rem}.sb
 .lg{max-width:720px}.lg h2{font-size:1.5rem;margin:38px 0 10px}.lg p,.lg li{color:var(--ink2)}.lg ul{padding-left:1.2em}.lg .upd{font:400 .78rem var(--mono);color:var(--ink3)}
 footer .fl{display:flex;gap:16px;flex-wrap:wrap}footer button.lnk{background:none;border:0;padding:0;font:inherit;color:var(--ink2);cursor:pointer}footer button.lnk:hover{color:var(--gold)}
 #ps{flex:1 1 220px;min-width:0;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:10px 14px;font:inherit;font-size:1rem}#ps:focus{outline:0;border-color:rgba(255,199,102,.5)}
-#pl{margin-top:12px}.pi{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:12px 4px;font:inherit;cursor:pointer;border-radius:0}.pi:hover,.pi:focus-visible{background:var(--glass2)}.pi b{font-weight:500;line-height:1.25}.pi small{grid-column:1;color:var(--ink3);font-size:.78rem}.pi .nv{width:22px;height:26px;grid-row:1/3;grid-column:2}
+#pl{margin-top:12px}.pi{display:grid;grid-template-columns:52px 1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:12px 4px;font:inherit;cursor:pointer;border-radius:0}.pi:hover,.pi:focus-visible{background:var(--glass2)}.pim{grid-row:1/3;grid-column:1;width:52px;height:52px;object-fit:contain;border-radius:10px;background:#fff;display:block}span.pim{background:var(--glass)}.pi b{grid-column:2;font-weight:500;line-height:1.25}.pi small{grid-column:2;color:var(--ink3);font-size:.78rem}.pi .nv{width:22px;height:26px;grid-row:1/3;grid-column:2}
 @media(max-width:760px){.pi{padding:14px 2px}}
 
 .fold{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}.fold summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}.fold summary::-webkit-details-marker{display:none}.fold summary h2{font-size:1.3rem;margin:0}.fold summary::before{content:"+";font:500 1.1rem var(--mono);color:var(--gold);width:1.2em}.fold[open] summary::before{content:"–"}
@@ -480,7 +480,7 @@ const OFF="https://world.openfoodfacts.org",FLD="code,product_name,brands,ingred
 let CUR=null;
 function basketBtn(){const b=gid("abk");if(!b||!CUR)return;const inB=BK.some(x=>x.code==CUR.code);b.textContent=inB?"✓ In your basket":"＋ Add to basket";b.disabled=inB;b.onclick=()=>{bkAdd(CUR);basketBtn()}}
 function showProduct(p,c,fromSearch){const m=gid("scm"),pr=gid("pr"),tx=(p.ingredients_text||"").trim(),br=[].concat(p.brands||"").join(", "),nm=p.product_name||"Unnamed product",ad=(p.additives_tags||[]).map(t=>String(t).replace(/^en:/,"").toUpperCase()).filter(x=>/^E\d/.test(x));m.textContent="";
-pr.innerHTML=`<p><b>${esc(nm)}</b>${br?` <span class="dim">· ${esc(br)}</span>`:""}</p>${p.nova_group>0&&p.nova_group<5?`<p class="nova">${nv(+p.nova_group)}<span>Open Food Facts lists this as NOVA ${+p.nova_group}. <a href="#nova">Learn more</a></span></p>`:""}${tx?"":`<p class="dim">No ingredients recorded for this product.</p>`}${favBtn(String(c||p.code||""),nm,br,p.nova_group)}<p class="fvb"><button type="button" class="gbtn glass" id="abk"></button></p><p class="lbl">Product data from Open Food Facts (ODbL).</p>`;fx(pr);
+const im=oi(p.image_front_small_url||p.image_small_url||p.img);pr.innerHTML=`<div style="display:flex;gap:14px;align-items:flex-start">${im?`<img src="${esc(im)}" alt="${esc(nm)}" width="84" height="84" style="width:84px;height:84px;object-fit:contain;border-radius:12px;background:#fff;flex:none">`:""}<div><p style="margin-top:0"><b>${esc(nm)}</b>${br?` <span class="dim">· ${esc(br)}</span>`:""}</p>${p.nova_group>0&&p.nova_group<5?`<p class="nova">${nv(+p.nova_group)}<span>Open Food Facts lists this as NOVA ${+p.nova_group}. <a href="#nova">Learn more</a></span></p>`:""}${tx?"":`<p class="dim">No ingredients recorded for this product.</p>`}</div></div>${favBtn(String(c||p.code||""),nm,br,p.nova_group)}<p class="fvb"><button type="button" class="gbtn glass" id="abk"></button></p><p class="lbl">Product data from Open Food Facts (ODbL).</p>`;fx(pr);
 gid("lb").value=tx+(ad.length?" "+ad.join(" "):"");decRun();CUR={code:String(c||p.code||"p"+Date.now()),name:nm,brand:br,nova:+p.nova_group||0,t:tx+" "+ad.join(" ")};basketBtn();if(fromSearch){const o=gid("lo");if(o)o.scrollIntoView({behavior:"smooth",block:"nearest"})}}
 async function lookup(c){const m=gid("scm"),pr=gid("pr");c=(c||"").replace(/\D/g,"");if(c.length<8||c.length>14){m.textContent="Enter the 8 to 14 digits under the barcode.";return}
 m.textContent="Looking up "+c+" on Open Food Facts…";pr.innerHTML="";
@@ -489,9 +489,10 @@ if(j.status!==1||!j.product){m.innerHTML=`Barcode ${c} isn’t in Open Food Fact
 showProduct(j.product,c)}catch(e){m.textContent="Couldn’t reach Open Food Facts. Check your connection, or paste the ingredients below."}}
 let PSR=[];
 async function offProduct(c){try{const j=await jget("/api/off?code="+c);if(j&&j.status===1)return j}catch(e){}return await jget(OFF+"/api/v2/product/"+c+".json?fields="+PSF)}
-const PSF="code,product_name,brands,nova_group,ingredients_text,additives_tags";
+const PSF="code,product_name,brands,nova_group,ingredients_text,additives_tags,image_front_small_url,image_small_url";
 async function jget(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal,headers:{Accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
-const psNorm=a=>(a||[]).map(p=>({code:String(p.code||p._id||""),product_name:p.product_name||p.product_name_en||"",brands:[].concat(p.brands||"").join(", "),nova_group:p.nova_group,ingredients_text:p.ingredients_text||p.ingredients_text_en||"",additives_tags:p.additives_tags||[]})).filter(p=>p.product_name&&/^\d{6,14}$/.test(p.code));
+const oi=u=>/^https:\/\/images\.openfoodfacts\.org\//.test(u||"")?u:"";
+const psNorm=a=>(a||[]).map(p=>({code:String(p.code||p._id||""),product_name:p.product_name||p.product_name_en||"",brands:[].concat(p.brands||"").join(", "),nova_group:p.nova_group,ingredients_text:p.ingredients_text||p.ingredients_text_en||"",additives_tags:p.additives_tags||[],img:oi(p.img||p.image_front_small_url||p.image_small_url)})).filter(p=>p.product_name&&/^\d{6,14}$/.test(p.code));
 async function psSearch(q){const E=[];
 const tries=[
  async()=>{const j=await jget("/api/off?q="+encodeURIComponent(q));if(j.error)throw new Error(j.error);return[psNorm(j.products),j.uk?1:0]},
@@ -505,7 +506,7 @@ m.textContent="Searching Open Food Facts…";let res;
 try{res=await psSearch(q)}catch(e){m.innerHTML=`Couldn’t reach Open Food Facts search (${esc(e.message)}). Try again in a moment, scan the barcode, or paste the ingredients below.`;return}
 const it=res.r;PSR=it;if(!it.length){m.innerHTML=`No products found for “${esc(q)}”. Try fewer words or just the brand, scan the barcode, or paste the ingredients below.`;return}
 m.textContent=`${it.length} product${it.length>1?"s":""} found${res.uk?" sold in the UK":""}, best match first. Tap one to read its ingredients.`;
-l.innerHTML=it.map((p,i)=>`<button type="button" class="pi" data-i="${i}"><b>${esc(p.product_name)}</b>${p.nova_group>0&&p.nova_group<5?nv(+p.nova_group):""}<small>${esc(p.brands)}</small></button>`).join("");
+l.innerHTML=it.map((p,i)=>`<button type="button" class="pi" data-i="${i}">${p.img?`<img class="pim" src="${esc(p.img)}" alt="" loading="lazy" width="52" height="52">`:`<span class="pim"></span>`}<b>${esc(p.product_name)}</b>${p.nova_group>0&&p.nova_group<5?nv(+p.nova_group):""}<small>${esc(p.brands)}</small></button>`).join("");
 l.querySelectorAll(".pi").forEach(b=>b.onclick=async()=>{const p=PSR[+b.dataset.i];l.innerHTML="";m.textContent="Loading ingredients…";let f=p;
 try{const j=await offProduct(p.code);if(j.status===1&&j.product)f={...p,...j.product}}catch(e){}
 m.textContent="";showProduct(f,p.code,1)})}
