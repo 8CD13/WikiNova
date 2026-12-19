@@ -1,0 +1,35 @@
+// Shared helpers for account sessions (Cloudflare Pages Functions + D1).
+// Needs: D1 binding "DB". Sessions are random 256-bit tokens; only their SHA-256 hash is stored.
+export const COOKIE = "wn_s";
+const DAYS = 30;
+const enc = new TextEncoder();
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+export const sha256 = async (s) => hex(await crypto.subtle.digest("SHA-256", enc.encode(s)));
+export const rand = (n = 32) => hex(crypto.getRandomValues(new Uint8Array(n)));
+export const json = (o, s = 200, h = {}) =>
+  new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...h } });
+export const getCookie = (req, name) => {
+  const m = (req.headers.get("cookie") || "").match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+  return m ? decodeURIComponent(m[1]) : "";
+};
+export const cookie = (name, val, maxAge) =>
+  `${name}=${encodeURIComponent(val)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+export async function createSession(env, userId) {
+  const token = rand(32), exp = Math.floor(Date.now() / 1000) + DAYS * 86400;
+  await env.DB.prepare("INSERT INTO sessions (id_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(await sha256(token), userId, exp).run();
+  return { token, maxAge: DAYS * 86400 };
+}
+export async function getUser(env, req) {
+  const t = getCookie(req, COOKIE);
+  if (!t || !env.DB) return null;
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.DB.prepare(
+    "SELECT u.id, u.email, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?"
+  ).bind(await sha256(t), now).first();
+  return row || null;
+}
+// Reject cross-site state-changing requests.
+export const sameOrigin = (req) => {
+  const o = req.headers.get("origin");
+  return !o || o === new URL(req.url).origin;
+};

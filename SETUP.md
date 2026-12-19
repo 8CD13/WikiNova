@@ -5,3 +5,11 @@
 4. In index.html, point the favicon links at /favicon-48.png and /icon-192.png (Google wants a crawlable file, not a data: link).
 5. Ranking #1 for "wikinova", the site name and sitelinks are chosen by Google. These changes give it the right signals; they cannot force it. Backlinks (a GitHub README, social profiles, a Wikipedia/Wikidata entry if notable) help most.
 6. Ads: set ADS.client and ADS.slot near the top of the script once AdSense approves wikinova.uk.
+
+## Accounts (Google sign-in + Cloudflare D1)
+1. Cloudflare dashboard > Storage & Databases > D1 > Create database, name it `wikinova`.
+2. Open the database > Console, paste the contents of `schema.sql` and run it.
+3. Workers & Pages > your Pages project > Settings > Bindings > Add > D1 database. Variable name must be `DB`; pick `wikinova`. Add it for Production (and Preview if you use it).
+4. Same project > Settings > Variables and Secrets: add `GOOGLE_CLIENT_ID` (plain text) and `GOOGLE_CLIENT_SECRET` (type: Secret).
+5. Google Cloud > OAuth client: JavaScript origin `https://wikinova.uk`, redirect URI `https://wikinova.uk/api/auth/google/callback`.
+6. Redeploy (push, or Deployments > Retry). Then visit /account and sign in.
