@@ -18,3 +18,6 @@ CREATE TABLE IF NOT EXISTS baskets (
   data TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+
+-- Profile features (usernames, avatars, favourites). Existing databases: run migrate_002_profile.sql instead of this part.
+-- (For a brand-new database, run the whole of migrate_002_profile.sql after the statements above.)

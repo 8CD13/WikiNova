@@ -13,3 +13,6 @@
 4. Same project > Settings > Variables and Secrets: add `GOOGLE_CLIENT_ID` (plain text) and `GOOGLE_CLIENT_SECRET` (type: Secret).
 5. Google Cloud > OAuth client: JavaScript origin `https://wikinova.uk`, redirect URI `https://wikinova.uk/api/auth/google/callback`.
 6. Redeploy (push, or Deployments > Retry). Then visit /account and sign in.
+
+### Profile update (usernames, avatars, favourites)
+If you already ran `schema.sql`, open the D1 console and run `migrate_002_profile.sql` once. Until you do, sign-in keeps working but usernames, avatars and favourites will not save. Fresh databases: run `schema.sql`, then `migrate_002_profile.sql`.
