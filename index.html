@@ -502,7 +502,7 @@ async function psearch(){const q=gid("ps").value.trim(),m=gid("psm"),l=gid("pl")
 m.textContent="Searching Open Food Facts…";let res;
 try{res=await psSearch(q)}catch(e){m.innerHTML=`Couldn’t reach Open Food Facts search (${esc(e.message)}). Try again in a moment, scan the barcode, or paste the ingredients below.`;return}
 const it=res.r;PSR=it;if(!it.length){m.innerHTML=`No products found for “${esc(q)}”. Try fewer words or just the brand, scan the barcode, or paste the ingredients below.`;return}
-m.textContent=`${it.length} product${it.length>1?"s":""} found${res.uk?" sold in the UK":""}. Tap one to read its ingredients.`;
+m.textContent=`${it.length} product${it.length>1?"s":""} found${res.uk?" sold in the UK":""}, best match first. Tap one to read its ingredients.`;
 l.innerHTML=it.map((p,i)=>`<button type="button" class="pi" data-i="${i}"><b>${esc(p.product_name)}</b>${p.nova_group>0&&p.nova_group<5?nv(+p.nova_group):""}<small>${esc(p.brands)}</small></button>`).join("");
 l.querySelectorAll(".pi").forEach(b=>b.onclick=async()=>{const p=PSR[+b.dataset.i];l.innerHTML="";m.textContent="Loading ingredients…";let f=p;
 try{const j=await offProduct(p.code);if(j.status===1&&j.product)f={...p,...j.product}}catch(e){}
