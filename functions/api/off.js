@@ -141,7 +141,7 @@ export async function onRequestGet({ request }) {
       ranked = rank([...pool.values()], q);
     }
     if (!anyOk) return J({ products: [], error: errs.join("; ") }, 502, 30);
-    const top = ranked.slice(0, 20).map(({ scans, ...p }) => p);
+    const top = ranked.filter((p) => String(p.ingredients_text || "").trim()).slice(0, 20).map(({ scans, ...p }) => p);
     return J({ products: top, uk: top.length > 0 && top.slice(0, 5).every((p) => p.uk) }, 200, 3600);
   } catch (e) { return J({ products: [], error: String(e.message || e) }, 502, 30); }
 }

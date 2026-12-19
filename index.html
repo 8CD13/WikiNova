@@ -500,7 +500,7 @@ async function offProduct(c){try{const j=await jget("/api/off?code="+c);if(j&&j.
 const PSF="code,product_name,brands,nova_group,ingredients_text,additives_tags,image_front_small_url,image_small_url";
 async function jget(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal,headers:{Accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
 const oi=u=>/^https:\/\/images\.openfoodfacts\.org\//.test(u||"")?u:"";
-const psNorm=a=>(a||[]).map(p=>({code:String(p.code||p._id||""),product_name:p.product_name||p.product_name_en||"",brands:[].concat(p.brands||"").join(", "),nova_group:p.nova_group,ingredients_text:p.ingredients_text||p.ingredients_text_en||"",additives_tags:p.additives_tags||[],img:oi(p.img||p.image_front_small_url||p.image_small_url)})).filter(p=>p.product_name&&/^\d{6,14}$/.test(p.code));
+const psNorm=a=>(a||[]).map(p=>({code:String(p.code||p._id||""),product_name:p.product_name||p.product_name_en||"",brands:[].concat(p.brands||"").join(", "),nova_group:p.nova_group,ingredients_text:p.ingredients_text||p.ingredients_text_en||"",additives_tags:p.additives_tags||[],img:oi(p.img||p.image_front_small_url||p.image_small_url)})).filter(p=>p.product_name&&p.ingredients_text.trim()&&/^\d{6,14}$/.test(p.code));
 async function psSearch(q){const E=[];
 const tries=[
  async()=>{const j=await jget("/api/off?q="+encodeURIComponent(q));if(j.error)throw new Error(j.error);return[psNorm(j.products),j.uk?1:0]},
