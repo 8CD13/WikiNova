@@ -42,16 +42,16 @@ h2{font-size:clamp(1.7rem,3.2vw,2.4rem)}h3{font-size:1.25rem}
 .lbl{font:400 .8rem var(--sans);color:var(--ink3)}.mono{font-family:var(--mono)}.dim{color:var(--ink2)}
 .glass{background:linear-gradient(160deg,rgba(255,236,220,.11),rgba(255,236,220,.03));border:1px solid var(--line);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,225,.14)}
 /* nav */
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;max-width:1100px;margin:0 auto;padding:10px 28px 0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;max-width:720px;margin:0 auto;padding:10px 28px 0}
 .nb{display:flex;align-items:center;gap:14px;padding:9px 18px;border-radius:999px}
 .brand{display:flex;flex-direction:column;text-decoration:none;flex:none}.brand img{height:28px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(255,120,60,.3))}
 .brand small{font:italic 400 .68rem var(--serif);color:#8a0022;margin:3px 0 0 2px;letter-spacing:.01em}
-.sb{position:relative;flex:none;width:280px;min-width:0;margin:0 0 0 auto}
+.sb{position:relative;flex:1;min-width:0;margin:0}
 .sb input{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px 7px 38px;font:inherit;font-size:.9rem}
 .sb input::placeholder{color:var(--ink3)}.sb input:focus{outline:0;border-color:rgba(255,199,102,.5)}
 .sb>svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:16px;height:16px;stroke:var(--ink3);fill:none;stroke-width:2}
 .sr{position:absolute;left:0;right:auto;width:420px;max-width:calc(100vw - 40px);top:calc(100% + 14px);border-radius:18px;padding:6px;display:none;max-height:70vh;overflow:auto}
-.sr.on{display:block}
+.sr.on{display:block}.sr.glass{background:linear-gradient(160deg,rgba(46,35,30,.9),rgba(26,19,16,.92));backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px) saturate(1.6);border:1px solid rgba(255,226,200,.16);box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,240,225,.16)}
 .sr a{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:9px 10px;border-radius:12px;text-decoration:none;color:var(--ink)}
 .sr a:hover,.sr a.hl{background:var(--glass2)}
 .sr .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
@@ -91,9 +91,17 @@ nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;max-width:1100px
 .mast>div{min-width:0}.mast h1{font-size:clamp(2.6rem,7vw,5rem);margin:10px 0 12px;overflow-wrap:break-word}
 .cap{color:var(--ink2);margin:0;font-size:.98rem;overflow-wrap:anywhere}sub{line-height:0;font-size:.75em}.cap .fm{font-family:var(--mono);font-size:.82rem;color:var(--gold);overflow-wrap:anywhere}
 .gauge{display:block;text-decoration:none;color:var(--ink);padding:22px 24px 18px;border-radius:24px;transition:transform .25s}.gauge:hover{transform:translateY(-3px)}
-.gauge .big{display:flex;align-items:baseline;gap:10px}.gauge .big b{font:400 4.4rem/1 var(--serif);color:var(--c)}.gauge .big span{color:var(--ink3);font-size:.9rem}
+.gauge .big{display:flex;align-items:baseline;gap:10px}.gauge .big b{font:400 4.4rem/1 var(--serif);color:var(--c)}.gauge .big span{color:#fff;font-size:.9rem}
 .gauge .rail{margin-top:30px;height:8px}.gauge .rail b{position:absolute;top:50%;width:0;height:0;margin:-4px 0 0 -7px;border:7px solid transparent;border-top:0;border-bottom:11px solid var(--ink);translate:0 14px;filter:drop-shadow(0 0 6px var(--c))}
-.gbtn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:16px;color:var(--ink);text-decoration:none;font-weight:500;transition:transform .2s}.gbtn:hover{transform:translateY(-2px);color:#fff}.gauge{cursor:pointer}.gauge.open:hover{transform:none}.gbd{margin-top:20px;padding-top:6px;border-top:1px solid var(--line);cursor:default;text-align:left}.gbd[hidden]{display:none}.gauge .how a{color:var(--gold)}.gauge .how{display:block;margin-top:16px;font-size:.8rem;color:var(--ink3)}
+.gbtn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:16px;color:var(--ink);text-decoration:none;font-weight:500;transition:transform .2s}.gbtn:hover{transform:translateY(-2px);color:#fff}.gauge{cursor:pointer}.gauge.open:hover{transform:none}.gbd{margin-top:20px;padding-top:6px;border-top:1px solid var(--line);cursor:default;text-align:left}.gbd[hidden]{display:none}.gauge .how a{color:var(--gold)}.gauge .how{display:block;margin-top:16px;font-size:.8rem;color:#fff}
+
+/* score tile + breakdown joined as a backwards L (desktop) */
+.mast.lopen{row-gap:0}
+.gauge.open{position:relative;z-index:2;align-self:end;background:#1c1511;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-color:rgb(53,44,37);border-bottom-color:#1c1511;border-radius:24px 24px 0 0}
+.gauge.open::before{content:"";position:absolute;right:100%;bottom:-3px;width:25px;height:26px;background:radial-gradient(circle at 0 0,transparent 24px,rgb(53,44,37) 24px,rgb(53,44,37) 25px,#1c1511 25px);pointer-events:none}
+.gauge.open::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;background:#1c1511;pointer-events:none}
+.mast .gbd{grid-column:1/-1;grid-row:2;position:relative;z-index:1;margin:0;padding:22px 26px 18px;background:#1c1511;border:1px solid rgb(53,44,37);border-radius:24px 0 24px 24px}
+.mast .gbd:not([hidden]){animation:f .35s ease both}
 .badges{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-top:20px}
 .nova{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--ink2)}.nova div{display:flex;gap:2px}.nv{width:26px;height:30px}.nv.off{opacity:.2}
 .note{margin:0 0 30px;padding:13px 18px;border-radius:14px;border:1px solid rgba(255,164,92,.35);background:rgba(255,164,92,.07);color:#ffc99d;font-size:.88rem}
@@ -107,7 +115,7 @@ th{text-align:left;font:400 .82rem var(--sans);color:var(--ink3);padding:15px 20
 .quote{margin:24px 0;padding:4px 0 4px 24px;border-left:2px solid var(--ember);font:400 1.2rem/1.5 var(--serif);color:var(--ink)}
 footer{margin-top:100px;border-top:1px solid var(--line);padding:30px 0 44px;color:var(--ink3);font-size:.82rem}footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .fade{animation:f .5s ease both}@keyframes f{from{opacity:0;transform:translateY(8px)}}
-@media(max-width:860px){.mast{grid-template-columns:1fr;gap:26px}.trip,.ov{grid-template-columns:1fr;gap:0}.band{grid-template-columns:1fr;gap:4px}.filt{position:static}.w{padding:0 20px}nav{padding:10px 20px 0}.nb{gap:10px;padding:9px 14px}.sb{min-width:0;flex:1;width:auto;margin-left:0}.sr{right:0;width:auto;max-width:none}.nl{margin-left:0}.acct{margin-left:0}.row{grid-template-columns:48px 1fr}.row .tag{display:none}.ptable{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.mast{grid-template-columns:1fr;gap:26px}.gauge.open{align-self:stretch}.gauge.open::before{display:none}.mast .gbd{border-radius:0 0 24px 24px}.mast.lopen{row-gap:0}.trip,.ov{grid-template-columns:1fr;gap:0}.band{grid-template-columns:1fr;gap:4px}.filt{position:static}.w{padding:0 20px}nav{padding:10px 20px 0}.nb{gap:10px;padding:9px 14px}.sb{min-width:0;flex:1;width:auto;margin-left:0}.sr{right:0;width:auto;max-width:none}.nl{margin-left:0}.acct{margin-left:0}.row{grid-template-columns:48px 1fr}.row .tag{display:none}.ptable{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .nl a.on{color:var(--gold)}.learn{margin-left:8px;font-size:.78rem;white-space:nowrap}
@@ -162,7 +170,7 @@ footer .fl{display:flex;gap:16px;flex-wrap:wrap}footer button.lnk{background:non
 <div class="sky"><i></i><i></i><i></i></div><div class="dust"></div>
 <nav aria-label="Main"><div class="nb glass">
  <a class="brand" href="#" aria-label="WikiNova home"><img src="/icon-192.png" alt="WikiNova" width="34" height="34"></a>
- <div class="sb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="si" type="search" autocomplete="off" placeholder="Search additives and pages — try “sweetner” or “E471”" aria-label="Search"><div class="sr glass" id="sr" role="listbox"></div></div>
+ <div class="sb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="si" type="search" autocomplete="off" placeholder="Search additives…" aria-label="Search"><div class="sr glass" id="sr" role="listbox"></div></div>
 <div class="nl"><a href="#database" data-r="database">Archive</a><a href="#decoder" data-r="decoder">Decoder</a><a href="#nova" data-r="nova">NOVA</a><a href="#score" data-r="score">Scores</a></div>
 <a href="#account" class="acct" id="acct">Sign in</a>
 </div></nav><div class="tab glass" role="navigation" aria-label="Quick links"><a href="#database" data-r="database">Archive</a><a href="#decoder" data-r="decoder">Decoder</a><a href="#nova" data-r="nova">NOVA</a><a href="#score" data-r="score">Scores</a></div>
@@ -635,7 +643,7 @@ additive(a){const c=cls(a.s),col=CV(c.k);const rows=a.st.map(id=>S[id]).map(s=>`
 const ovh=Object.entries(a.ov).map(([k,v])=>`<div><h3>${k}${k=="Why it is used"?`<span class="cost c${a.cost[0]}" title="${a.cost[1]} (${a.cost[2]}). Scale: £ is far cheaper than the natural alternative, £££££ far dearer. Rough estimate, unsourced."><b>${"£".repeat(a.cost[0])}<s>${"£".repeat(5-a.cost[0])}</s></b>${a.cost[1]}</span>`:""}</h3><p>${v}</p></div>`).join("");
 return`<div class="w fade"><header class="mast" style="--c:${col}"><div><span class="mono lbl">${a.e}</span><h1>${a.name}</h1><p class="cap">Also known as: ${a.chem} · <span class="fm">${FM(a.fm)}</span></p>
 <div class="badges"><span class="tag" style="--c:${col}">${c.l}</span><span class="nova">${a.n?[1,2,3,4].map(n=>nv(n,n!=a.n)).join(""):[1,2,3,4].map(n=>nv(n,1)).join("")}<span title="${a.n?NOVAT[a.n]:""}">${a.n?"NOVA "+a.n+" association":"Not UPF-associated, group pending"}</span><a class="learn" href="#nova">Learn more</a></span></div></div>
-<div class="gauge glass" id="gg" role="button" tabindex="0" aria-expanded="false" style="--c:${col}" aria-label="Score ${a.s} out of 100. Click for the score breakdown."><div class="big"><b data-n="${a.s}">${a.s}</b><span>/ 100 · ${c.l.toLowerCase()}</span></div><div class="rail">${CL.map(()=>"<i></i>").join("")}<b data-p="${pos(a.s)}" style="left:0"></b></div><span class="how">Score, methodology v3.0. <a href="#score">How is this calculated? →</a> · Click the tile for the breakdown</span><div class="gbd" id="gbd" hidden>${BD(a)}</div></div></header>
+<div class="gauge glass" id="gg" role="button" tabindex="0" aria-expanded="false" style="--c:${col}" aria-label="Score ${a.s} out of 100. Click for the score breakdown."><div class="big"><b data-n="${a.s}">${a.s}</b><span>/ 100 · ${c.l.toLowerCase()}</span></div><div class="rail">${CL.map(()=>"<i></i>").join("")}<b data-p="${pos(a.s)}" style="left:0"></b></div><span class="how">Score, methodology v3.0. <a href="#score">How is this calculated? →</a> · Click the tile for the breakdown</span></div><div class="gbd" id="gbd" hidden>${BD(a)}</div></header>
 <section><h2>Overview</h2><div class="ov">${ovh}</div><p class="dim" style="font-size:.88rem;max-width:68ch;margin-top:20px">NOVA classifies foods, not ingredients, so this additive’s presence does not by itself decide a food’s group. The NOVA association shown is provisional. <a href="#nova">Learn more about NOVA →</a></p></section>
 <section class="sec"><h2>Evidence and research</h2><div class="tw glass"><table><thead><tr><th>Source / Study</th><th>Findings</th><th>Validity overview</th></tr></thead><tbody>${rows}</tbody></table></div>${MORE(a)}${AD("banner")}</section>
 ${WORLD(a)}<section class="sec"><h2>Related additives</h2><div class="pills">${a.rel.map(r=>`<a href="#${r}">${by(r).name}</a>`).join("")}</div></section></div>`},
@@ -668,7 +676,7 @@ document.getElementById("ls").innerHTML=r.length?r.map(a=>`<a class="row" href="
 function route(){scanStop();const h=gh(),a=by(h),app=document.getElementById("app");
 const cur=document.querySelector(".nl a[data-r=\""+(a?"database":h)+"\"]")?(a?"database":h):null;document.querySelectorAll(".nl a,.tab a").forEach(x=>{const on=cur!==null&&x.dataset.r===cur;x.classList.toggle("on",on);on?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current")});const ac=document.getElementById("acct");if(ac)ac.classList.toggle("on",h=="account");
 app.innerHTML=a?(a.sk?V.skeleton(a):V.additive(a)):(V[h]||V.home)();if(a)app.insertAdjacentHTML("beforeend",studyBlock(a));
-if(a&&!a.sk){const g=document.getElementById("gg"),tg=e=>{if(e&&e.target.closest("a"))return;const o=g.classList.toggle("open");g.setAttribute("aria-expanded",o);document.getElementById("gbd").hidden=!o};g.onclick=tg;g.onkeydown=e=>{if(e.target===g&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tg()}}}
+if(a&&!a.sk){const g=document.getElementById("gg"),tg=e=>{if(e&&e.target.closest("a"))return;const o=g.classList.toggle("open");g.closest("header").classList.toggle("lopen",o);g.setAttribute("aria-expanded",o);document.getElementById("gbd").hidden=!o};g.onclick=tg;g.onkeydown=e=>{if(e.target===g&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tg()}}}
 fx(app);seo(h,a);scrollTo(0,0);ads();
 if(a){const b=document.querySelector(".gauge .big b"),p=document.querySelector(".gauge .rail b");if(p)requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.left=p.dataset.p+"%"));if(b&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const n=+b.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/800);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}}
 if(h=="database"){lst();["fc","fn","fo","fq"].forEach(i=>document.getElementById(i)[i=="fq"?"oninput":"onchange"]=e=>{F[i[1]]=e.target.value;lst()});document.getElementById("ct").onclick=()=>{F.l="";lst()};document.getElementById("az").onclick=e=>{const b=e.target.closest("button");if(b){F.l=b.dataset.l;lst()}}}
