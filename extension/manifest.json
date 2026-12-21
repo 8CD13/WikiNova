@@ -1,11 +1,68 @@
 {
   "manifest_version": 3,
   "name": "WikiNova label decoder",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Highlight an ingredients list, or press the toolbar button, to decode its additives on WikiNova.",
-  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
-  "action": { "default_title": "Decode this page's ingredients with WikiNova", "default_icon": { "16": "icon16.png", "48": "icon48.png" } },
-  "permissions": ["activeTab", "scripting", "contextMenus"],
-  "background": { "service_worker": "background.js" },
-  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "exclude_matches": ["https://wikinova.uk/*", "https://*.wikinova.uk/*"], "js": ["selection.js"] }]
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_title": "Decode this page's ingredients with WikiNova",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png"
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "exclude_matches": [
+        "https://wikinova.uk/*",
+        "https://*.wikinova.uk/*"
+      ],
+      "js": [
+        "selection.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://*.marksandspencer.com/*",
+        "https://*.ocado.com/*",
+        "https://*.tesco.com/*",
+        "https://*.sainsburys.co.uk/*",
+        "https://*.asda.com/*",
+        "https://*.aldi.co.uk/*",
+        "https://*.lidl.co.uk/*",
+        "https://*.morrisons.com/*",
+        "https://*.coop.co.uk/*",
+        "https://*.waitrose.com/*"
+      ],
+      "js": [
+        "find.js",
+        "fire.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://wikinova.uk/*",
+        "https://*.wikinova.uk/*"
+      ],
+      "js": [
+        "present.js"
+      ]
+    }
+  ]
 }

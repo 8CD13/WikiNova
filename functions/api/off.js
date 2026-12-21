@@ -105,43 +105,6 @@ async function round(q) {
   return { items: [...seen.values()], failed: err.length === jobs.length, err };
 }
 
-// Supermarket scanner: /api/off?q=bread&shop=mands -> top 5 products for that supermarket, with picture and ingredients.
-// Uses Open Food Facts (own-brand names and "stocked at" tags), limited to UK products.
-const SHOPS = {
-  mands: { brands: ["Marks & Spencer", "M&S", "Marks and Spencer", "Marks Spencer"], stores: ["Marks & Spencer", "M&S", "Marks and Spencer"], own: /marks and spencer|marks spencer|\bm and s\b/ },
-  tesco: { brands: ["Tesco"], stores: ["Tesco"], own: /tesco/ },
-  sainsburys: { brands: ["Sainsbury's"], stores: ["Sainsbury's"], own: /sainsbury/ },
-  asda: { brands: ["Asda"], stores: ["Asda"], own: /asda/ },
-  aldi: { brands: ["Aldi"], stores: ["Aldi"], own: /aldi/ },
-  lidl: { brands: ["Lidl"], stores: ["Lidl"], own: /lidl/ },
-  morrisons: { brands: ["Morrisons"], stores: ["Morrisons"], own: /morrison/ },
-  coop: { brands: ["Co-op"], stores: ["Co-op"], own: /co op/ },
-  waitrose: { brands: ["Waitrose"], stores: ["Waitrose"], own: /waitrose/ }
-};
-async function shopSearch(q, shop) {
-  const run = async (t) => {
-    const filters = shop.brands.map((b) => 'brands:"xx:' + b + '"').concat(shop.stores.map((x) => 'stores:"' + x + '"'));
-    const res = await Promise.allSettled(filters.map((f) => get("https://search.openfoodfacts.org/search?page_size=25&fields=" + FS + "&q=" + encodeURIComponent(t + " " + f + ' countries:"en:united-kingdom"')).then((j) => norm(j.hits))));
-    if (res.every((r) => r.status === "rejected")) throw new Error(String(res[0].reason && res[0].reason.message || res[0].reason));
-    const seen = new Map();
-    res.forEach((r) => { if (r.status === "fulfilled") r.value.forEach((p) => { if (p.ingredients_text.trim() && !seen.has(p.code)) seen.set(p.code, p); }); });
-    return rank([...seen.values()], q);
-  };
-  let list = await run(flat(q));
-  const fixed = flat(q).split(" ").map(fixWord).join(" ");
-  if (!list.length && fixed !== flat(q)) list = await run(fixed);
-  // fewer than five: add looser matches on the main (last) word, after the closer ones
-  const words = fixed.split(" ");
-  if (list.length < 5 && words.length > 1) {
-    const have = new Set(list.map((p) => p.code));
-    list = list.concat((await run(words[words.length - 1]).catch(() => [])).filter((p) => !have.has(p.code)));
-  }
-  // the shop's own products first, then other brands it stocks; products with a picture before those without
-  const own = (p) => (shop.own.test(flat(p.brands)) ? 0 : 1);
-  const full = new Map(list.map((p, i) => [p.code, rank([p], q).topFull ? 0 : 1]));
-  return list.sort((a, b) => full.get(a.code) - full.get(b.code) || !a.img - !b.img || own(a) - own(b)).slice(0, 5).map(({ scans, ...p }) => p);
-}
-
 export async function onRequestGet({ request }) {
   const u = new URL(request.url);
   const code = (u.searchParams.get("code") || "").replace(/\D/g, "");
@@ -152,8 +115,6 @@ export async function onRequestGet({ request }) {
       return J(await get("https://world.openfoodfacts.org/api/v2/product/" + code + ".json?fields=" + F + ",image_front_small_url,image_small_url"), 200, 3600);
     }
     if (q.length < 2) return J({ products: [] });
-    const shop = SHOPS[u.searchParams.get("shop") || ""];
-    if (shop) return J({ products: await shopSearch(q, shop) }, 200, 3600);
     const words = flat(q).split(" ").filter(Boolean), pool = new Map(), errs = [];
     let anyOk = false;
     const run = async (t) => {

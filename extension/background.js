@@ -1,5 +1,12 @@
 // Opens the WikiNova decoder with the text in the URL fragment (the part after #, which is not sent to the server).
-const decode = (text) => chrome.tabs.create({ url: "https://wikinova.uk/decoder#t=" + encodeURIComponent(text.slice(0, 6000)) });
+const decode = async (text) => {
+  const url = "https://wikinova.uk/decoder#t=" + encodeURIComponent(text.slice(0, 6000));
+  try { // open in a normal browser window, not the small supermarket window
+    const w = await chrome.windows.getLastFocused({ windowTypes: ["normal"] });
+    await chrome.tabs.create({ url, windowId: w.id });
+    await chrome.windows.update(w.id, { focused: true });
+  } catch (e) { chrome.tabs.create({ url }); }
+};
 
 chrome.runtime.onMessage.addListener((m) => { if (m && m.wikinovaDecode) decode(m.wikinovaDecode); });
 
