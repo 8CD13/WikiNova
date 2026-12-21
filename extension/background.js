@@ -26,7 +26,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 chrome.contextMenus.onClicked.addListener((info) => { if (info.menuItemId === "clean") return chrome.storage.local.set({ noClean: !info.checked }); if (info.selectionText) decode(wikinovaTidy(info.selectionText) || info.selectionText); });
 
-const SHOPS = /^https:\/\/([a-z0-9-]+\.)*(marksandspencer\.com|ocado\.com|tesco\.com|sainsburys\.co\.uk|asda\.com|aldi\.co\.uk|lidl\.co\.uk|morrisons\.com|coop\.co\.uk|waitrose\.com)\//;
+const SHOPS = /^https:\/\/([a-z0-9-]+\.)*(marksandspencer\.com|ocado\.com|tesco\.com|sainsburys\.co\.uk|asda\.com|morrisons\.com|coop\.co\.uk|waitrose\.com)\//;
 
 // Toolbar button: use the highlighted text if there is any, otherwise look for an ingredients list on the page.
 chrome.action.onClicked.addListener(async (tab) => {

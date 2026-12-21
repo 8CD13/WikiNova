@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WikiNova label decoder",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Decode ingredients lists on WikiNova, and reject cookie banners and pop-ups while you browse.",
   "icons": {
     "16": "icon16.png",
@@ -60,8 +60,6 @@
         "https://*.tesco.com/*",
         "https://*.sainsburys.co.uk/*",
         "https://*.asda.com/*",
-        "https://*.aldi.co.uk/*",
-        "https://*.lidl.co.uk/*",
         "https://*.morrisons.com/*",
         "https://*.coop.co.uk/*",
         "https://*.waitrose.com/*"
