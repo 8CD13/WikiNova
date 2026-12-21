@@ -1,6 +1,7 @@
 // Finds the ingredients list on the current page. Runs only when a WikiNova button is pressed.
 // 1) highlighted text, 2) the page itself (open or closed tabs), 3) opening an "Ingredients" tab, 4) data embedded in the page.
-var wikinovaFind = function () {
+var wikinovaFind = function (doc) {
+  doc = doc || document;
   const HEAD = /^\s*(full\s+|product\s+)?ingredients?\b[\s:]*((and|&|\/|,)\s*[a-z &]{0,40})?:?\s*$/i, LEAD = /^\s*ingredients?\s*(list)?\s*[:\-–]/i;
   const SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|NAV|FOOTER|HEADER)$/;
   const text = (el) => {
@@ -21,19 +22,28 @@ var wikinovaFind = function () {
     if (!marks || (!seps && !/%/.test(t))) return;
     found.push({ t, s: bonus + Math.min(seps, 40) + Math.min(marks, 30) * 2 - t.length / 500 });
   };
-  for (const el of document.querySelectorAll("h1,h2,h3,h4,h5,h6,dt,th,strong,b,summary,button,span,p,div,a,legend,caption")) {
+  for (const el of doc.querySelectorAll("h1,h2,h3,h4,h5,h6,dt,th,strong,b,summary,button,span,p,div,a,legend,caption")) {
     const raw = el.textContent || "";
     if (raw.length <= 70 && HEAD.test(raw)) {
       // a heading: the list is usually just after it, or just after one of its wrappers
       let n = el;
-      for (let up = 0; up < 5 && n && n !== document.body; up++, n = n.parentElement) {
+      for (let up = 0; up < 5 && n && n !== doc.body; up++, n = n.parentElement) {
         let s = n.nextElementSibling;
         for (let k = 0; k < 3 && s; k++, s = s.nextElementSibling) add(text(s), 60 - up * 5 - k * 5);
         if (up > 0) add(text(n), 30 - up * 5);
       }
       const id = el.getAttribute("aria-controls");
-      if (id) add(text(document.getElementById(id)), 60);
-    } else if (LEAD.test(raw)) add(text(el), 55);
+      if (id) add(text(doc.getElementById(id)), 60);
+    } else if (LEAD.test(raw) || /^\s*(INGREDIENTS|Ingredients)\s*(?=[A-Z0-9(])/.test(raw)) add(text(el).replace(/^\s*ingredients\s*/i, ""), 55);
+  }
+  // no heading found: look for a block of text that reads like an ingredients list
+  if (!found.length) {
+    for (const el of doc.querySelectorAll("p,div,li,td,dd,span,section")) {
+      if (el.querySelector("p,div,li,table,ul,ol,h1,h2,h3,h4") || el.closest("nav,header,footer,script,style")) continue;
+      const t = text(el);
+      if (t.length < 30 || t.length > 6000 || (t.match(/,/g) || []).length < 3) continue;
+      if ((t.match(/\bE\s?\d{3}|\(\d+(\.\d+)?%\)|flour|sugar|salt|water|\boil\b|milk|emulsifier|preservative|starch|flavouring|acid/gi) || []).length >= 3) add(t, 0);
+    }
   }
   found.sort((a, b) => b.s - a.s);
   return found.length ? found[0].t : "";
@@ -70,20 +80,32 @@ var wikinovaFindDeep = async function () {
     for (let i = 0; i < 6 && !out; i++) { await new Promise((r) => setTimeout(r, 250)); out = wikinovaFind(); }
     if (out) return out;
   }
-  // last resort: the product data shipped inside the page (only if this page was loaded directly, so it isn't a previous product's)
+  // product data shipped inside the page (only if this page was loaded directly, so it isn't a previous product's)
   const nav = performance.getEntriesByType("navigation")[0];
-  if (nav && nav.name.split("#")[0] === location.href.split("#")[0]) {
-    const res = [/"(?:ingredients?|ingredientsListing|ingredientsText|ingredientStatement)"\s*:\s*"((?:[^"\\]|\\.){20,})"/i,
-      /"(?:title|name|label|key|header)"\s*:\s*"ingredients?"\s*,\s*"(?:content|value|text|body|description)"\s*:\s*"((?:[^"\\]|\\.){20,})"/i];
-    for (const s of document.querySelectorAll("script:not([src])")) {
-      for (const re of res) {
-        const m = re.exec(s.textContent);
-        if (!m) continue;
-        try {
-          const v = JSON.parse('"' + m[1] + '"').replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-          if (/[,;\u00b7\u2022%]/.test(v)) return wikinovaTidy(v);
-        } catch (e) {}
+  if (nav && nav.name.split("#")[0] === location.href.split("#")[0] && (out = wikinovaData(document))) return out;
+  // last resort: shops that swap products without reloading may be showing stale data, so read this address again
+  if (/^https?:$/.test(location.protocol)) {
+    try {
+      const res = await fetch(location.href, { credentials: "include" });
+      if (res.ok) {
+        const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+        return wikinovaFind(doc) || wikinovaData(doc);
       }
+    } catch (e) {}
+  }
+  return "";
+};
+var wikinovaData = function (doc) {
+  const res = [/"(?:ingredients?|ingredientsListing|ingredientsText|ingredientStatement)"\s*:\s*"((?:[^"\\]|\\.){20,})"/i,
+    /"(?:title|name|label|key|header)"\s*:\s*"ingredients?"\s*,\s*"(?:content|value|text|body|description)"\s*:\s*"((?:[^"\\]|\\.){20,})"/i];
+  for (const s of doc.querySelectorAll("script:not([src])")) {
+    for (const re of res) {
+      const m = re.exec(s.textContent);
+      if (!m) continue;
+      try {
+        const v = JSON.parse('"' + m[1] + '"').replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        if (/[,;\u00b7\u2022%]/.test(v)) return wikinovaTidy(v);
+      } catch (e) {}
     }
   }
   return "";

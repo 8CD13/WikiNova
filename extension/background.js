@@ -13,6 +13,7 @@ const decode = async (text) => {
 };
 
 chrome.runtime.onMessage.addListener((m, sender) => {
+  if (m && m.wikinovaClose && sender.tab) return void chrome.tabs.remove(sender.tab.id);
   if (!m || !m.wikinovaDecode) return;
   // the supermarket page is closed once the decoder has opened (scan button only, never for highlighted text)
   decode(m.wikinovaDecode).then((ok) => { if (ok && m.close && sender.tab) chrome.tabs.remove(sender.tab.id); });

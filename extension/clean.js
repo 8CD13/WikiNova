@@ -24,12 +24,25 @@
     }
     return false;
   };
+  // Some OneTrust banners (Ocado) offer only "Accept" and "Manage preferences": "Reject all" is one screen further in.
+  let opened = 0, later = () => {};
+  function oneTrust() {
+    const manage = document.querySelector("#onetrust-pc-btn-handler");
+    if (!opened && manage && shown(manage) && press(manage)) { opened = Date.now(); setTimeout(later, 500); setTimeout(later, 1500); return true; }
+    if (opened && Date.now() - opened < 15000) {
+      // no "Reject all" in there: optional cookies are off unless ticked, so saving as it stands refuses them
+      const save = document.querySelector("#onetrust-pc-sdk .save-preference-btn-handler");
+      if (save && Date.now() - opened > 1200 && !document.querySelector("#onetrust-pc-sdk input[type='checkbox']:checked:not(:disabled)") && press(save)) return true;
+    }
+    return false;
+  }
   function sweep() {
     for (const s of REJECT_IDS) { const el = document.querySelector(s); if (el && press(el)) return; }
     for (const el of document.querySelectorAll("button,[role='button'],input[type='button'],a")) {
       const t = label(el);
       if (t.length < 45 && REJECT.test(t) && inConsent(el) && press(el)) return;
     }
+    if (oneTrust()) return;
     for (const box of document.querySelectorAll("[role='dialog'],[aria-modal='true'],[class*='modal' i],[class*='popup' i],[class*='pop-up' i]")) {
       // leave anything that looks like sign-in, payment or checkout alone
       if (!shown(box) || box.querySelector("input[type='password'],input[autocomplete^='cc-']") || !PROMO.test(box.textContent || "")) continue;
@@ -39,7 +52,7 @@
   }
   function start() {
     let pending = 0;
-    const later = () => { if (!pending) pending = setTimeout(() => { pending = 0; sweep(); }, 350); };
+    later = () => { if (!pending) pending = setTimeout(() => { pending = 0; sweep(); }, 350); };
     const watch = new MutationObserver(later);
     watch.observe(document.documentElement, { childList: true, subtree: true });
     later();

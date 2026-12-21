@@ -21,10 +21,14 @@
     @media (prefers-reduced-motion: reduce) { .fire::before, .fire i { animation: none } }
   </style>
   <div>
+    <button type="button" class="nav" data-a="close" title="Close this window" aria-label="Close this window">${icon('<path d="M6 6l12 12M18 6L6 18"/>', 20)}</button>
     <button type="button" class="nav" data-a="back" title="Back a page" aria-label="Back a page">${icon('<path d="M15 5l-7 7 7 7"/>', 20)}</button>
     <button type="button" class="nav" data-a="fwd" title="Forward a page" aria-label="Forward a page">${icon('<path d="M9 5l7 7-7 7"/>', 20)}</button>
     <button type="button" class="fire" title="Decode this product's ingredients with WikiNova" aria-label="Decode this product's ingredients with WikiNova"><i></i>${icon('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 26)}</button>
   </div>`;
+  root.querySelector('[data-a="close"]').addEventListener("click", () => {
+    try { chrome.runtime.sendMessage({ wikinovaClose: true }); } catch (e) { window.close(); }
+  });
   root.querySelector('[data-a="back"]').addEventListener("click", () => history.back());
   root.querySelector('[data-a="fwd"]').addEventListener("click", () => history.forward());
   root.querySelector(".fire").addEventListener("click", async () => {
