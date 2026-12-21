@@ -27,7 +27,7 @@
     <button type="button" class="fire" title="Decode this product's ingredients with WikiNova" aria-label="Decode this product's ingredients with WikiNova"><i></i>${icon('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 26)}</button>
   </div>`;
   root.querySelector('[data-a="close"]').addEventListener("click", () => {
-    try { chrome.runtime.sendMessage({ wikinovaClose: true }); } catch (e) { window.close(); }
+    try { chrome.runtime.sendMessage({ wikinovaClose: true }, () => { if (chrome.runtime.lastError) window.close(); }); } catch (e) { window.close(); }
   });
   root.querySelector('[data-a="back"]').addEventListener("click", () => history.back());
   root.querySelector('[data-a="fwd"]').addEventListener("click", () => history.forward());
@@ -40,9 +40,12 @@
   document.documentElement.append(host);
   // close, back and forward are only needed in a pop-up window (no toolbar), like the one WikiNova opens
   const navs = root.querySelectorAll(".nav");
-  navs.forEach((b) => { b.style.display = "none"; });
+  const showNavs = (on) => navs.forEach((b) => { b.style.display = on ? "" : "none"; });
+  // the page can tell by itself (a pop-up has no toolbar); the background script is a second check
+  const bare = window.toolbar && window.toolbar.visible === false;
+  showNavs(bare);
   try {
-    chrome.runtime.sendMessage({ wikinovaIsPopup: true }, (popup) => { if (popup) navs.forEach((b) => { b.style.display = ""; }); });
+    chrome.runtime.sendMessage({ wikinovaIsPopup: true }, (popup) => { if (!chrome.runtime.lastError && popup) showNavs(true); });
   } catch (e) {}
   // while the decoder is open, keep these buttons on the shop's half
   new MutationObserver(() => { host.style.right = document.documentElement.getAttribute("data-wn-split") === "half" ? "calc(50% + 22px)" : "22px"; })
