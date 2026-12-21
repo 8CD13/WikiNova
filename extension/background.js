@@ -5,13 +5,22 @@ const decode = async (text) => {
     const w = await chrome.windows.getLastFocused({ windowTypes: ["normal"] });
     await chrome.tabs.create({ url, windowId: w.id });
     await chrome.windows.update(w.id, { focused: true });
-  } catch (e) { chrome.tabs.create({ url }); }
+    return true;
+  } catch (e) {
+    try { await chrome.windows.create({ url, type: "normal" }); return true; } catch (e2) { return false; } // no normal window open
+  }
 };
 
-chrome.runtime.onMessage.addListener((m) => { if (m && m.wikinovaDecode) decode(m.wikinovaDecode); });
+chrome.runtime.onMessage.addListener((m, sender) => {
+  if (!m || !m.wikinovaDecode) return;
+  // the supermarket page is closed once the decoder has opened (scan button only, never for highlighted text)
+  decode(m.wikinovaDecode).then((ok) => { if (ok && m.close && sender.tab) chrome.tabs.remove(sender.tab.id); });
+});
 
 chrome.runtime.onInstalled.addListener(() => chrome.contextMenus.create({ id: "wn", title: "Decode with WikiNova", contexts: ["selection"] }));
 chrome.contextMenus.onClicked.addListener((info) => { if (info.selectionText) decode(info.selectionText); });
+
+const SHOPS = /^https:\/\/([a-z0-9-]+\.)*(marksandspencer\.com|ocado\.com|tesco\.com|sainsburys\.co\.uk|asda\.com|aldi\.co\.uk|lidl\.co\.uk|morrisons\.com|coop\.co\.uk|waitrose\.com)\//;
 
 // Toolbar button: use the highlighted text if there is any, otherwise look for an ingredients list on the page.
 chrome.action.onClicked.addListener(async (tab) => {
@@ -19,7 +28,11 @@ chrome.action.onClicked.addListener(async (tab) => {
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["find.js"] });
     const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => wikinovaFindDeep() });
-    if (r && r.result) { chrome.action.setBadgeText({ tabId: tab.id, text: "" }); decode(r.result); return; }
+    if (r && r.result) {
+      chrome.action.setBadgeText({ tabId: tab.id, text: "" });
+      if ((await decode(r.result)) && SHOPS.test(tab.url || "")) chrome.tabs.remove(tab.id);
+      return;
+    }
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => wikinovaNotice("No ingredients list found on this page. Highlight it, then press the WikiNova button again.") });
     flash();
   } catch (e) { flash(); } // browser pages such as chrome:// cannot be read

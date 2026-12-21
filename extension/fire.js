@@ -30,7 +30,7 @@
   root.querySelector(".fire").addEventListener("click", async () => {
     const text = await wikinovaFindDeep();
     if (!text) return wikinovaNotice("No ingredients list found here. Open a product page, or highlight the list and press again.");
-    try { chrome.runtime.sendMessage({ wikinovaDecode: text }); }
+    try { chrome.runtime.sendMessage({ wikinovaDecode: text, close: true }); }
     catch (e) { wikinovaNotice("The extension was updated. Refresh this page and try again."); }
   });
   document.documentElement.append(host);
