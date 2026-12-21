@@ -26,7 +26,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   const { noClean } = await chrome.storage.local.get("noClean");
   await chrome.contextMenus.removeAll();
   chrome.contextMenus.create({ id: "wn", title: "Decode with WikiNova", contexts: ["selection"] });
-  chrome.contextMenus.create({ id: "clean", title: "Reject cookie banners and pop-ups", type: "checkbox", checked: !noClean, contexts: ["action"] });
+  chrome.contextMenus.create({ id: "clean", title: "Clear cookie banners and pop-ups on supermarket sites", type: "checkbox", checked: !noClean, contexts: ["action"] });
 });
 chrome.contextMenus.onClicked.addListener((info) => { if (info.menuItemId === "clean") return chrome.storage.local.set({ noClean: !info.checked }); if (info.selectionText) decode(wikinovaTidy(info.selectionText) || info.selectionText); });
 

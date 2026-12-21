@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "WikiNova label decoder",
-  "version": "2.2.0",
-  "description": "Decode ingredients lists on WikiNova, and reject cookie banners and pop-ups while you browse.",
+  "version": "2.3.0",
+  "description": "Decode ingredients lists with WikiNova, with cookie banners and pop-ups cleared on supermarket sites.",
   "icons": {
     "16": "icon16.png",
     "48": "icon48.png",
@@ -41,12 +41,14 @@
     },
     {
       "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "exclude_matches": [
-        "https://wikinova.uk/*",
-        "https://*.wikinova.uk/*"
+        "https://*.marksandspencer.com/*",
+        "https://*.ocado.com/*",
+        "https://*.tesco.com/*",
+        "https://*.sainsburys.co.uk/*",
+        "https://*.asda.com/*",
+        "https://*.morrisons.com/*",
+        "https://*.coop.co.uk/*",
+        "https://*.waitrose.com/*"
       ],
       "js": [
         "clean.js"
