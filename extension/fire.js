@@ -38,6 +38,12 @@
     catch (e) { wikinovaNotice("The extension was updated. Refresh this page and try again."); }
   });
   document.documentElement.append(host);
+  // close, back and forward are only needed in a pop-up window (no toolbar), like the one WikiNova opens
+  const navs = root.querySelectorAll(".nav");
+  navs.forEach((b) => { b.style.display = "none"; });
+  try {
+    chrome.runtime.sendMessage({ wikinovaIsPopup: true }, (popup) => { if (popup) navs.forEach((b) => { b.style.display = ""; }); });
+  } catch (e) {}
   // while the decoder is open, keep these buttons on the shop's half
   new MutationObserver(() => { host.style.right = document.documentElement.getAttribute("data-wn-split") === "half" ? "calc(50% + 22px)" : "22px"; })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["data-wn-split"] });

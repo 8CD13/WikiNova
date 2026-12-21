@@ -12,7 +12,11 @@ const decode = async (text) => {
   }
 };
 
-chrome.runtime.onMessage.addListener((m, sender) => {
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (m && m.wikinovaIsPopup && sender.tab) {
+    chrome.windows.get(sender.tab.windowId).then((w) => reply(w.type === "popup"), () => reply(false));
+    return true; // the answer comes later
+  }
   if (m && m.wikinovaClose && sender.tab) return void chrome.tabs.remove(sender.tab.id);
   if (!m || !m.wikinovaDecode) return;
   decode(m.wikinovaDecode);
