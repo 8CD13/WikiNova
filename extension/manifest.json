@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "WikiNova label decoder",
-  "version": "1.5.0",
-  "description": "Highlight an ingredients list, or press the toolbar button, to decode its additives on WikiNova.",
+  "version": "1.6.0",
+  "description": "Decode ingredients lists on WikiNova, and reject cookie banners and pop-ups while you browse.",
   "icons": {
     "16": "icon16.png",
     "48": "icon48.png",
@@ -18,7 +18,8 @@
   "permissions": [
     "activeTab",
     "scripting",
-    "contextMenus"
+    "contextMenus",
+    "storage"
   ],
   "background": {
     "service_worker": "background.js"
@@ -37,6 +38,20 @@
         "find.js",
         "selection.js"
       ]
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "exclude_matches": [
+        "https://wikinova.uk/*",
+        "https://*.wikinova.uk/*"
+      ],
+      "js": [
+        "clean.js"
+      ],
+      "run_at": "document_idle"
     },
     {
       "matches": [

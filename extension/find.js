@@ -46,6 +46,8 @@ var wikinovaTidy = function (t) {
   // an "Ingredients:" label marks where the list starts: descriptions and nutrition tables before it are dropped
   const label = /ingredients?\s*:\s*/i.exec(t);
   if (label) t = t.slice(label.index + label[0].length);
+  // "Cadbury Fudge Ingredients Sugar, …": drop a product name and heading in front of the list
+  else t = t.replace(/^.{0,80}?\bIngredients\b\s*(?=[A-Z0-9(])/, "");
   // headings that are never part of an ingredients list: cut there even if a bracket was left open
   const HARD = /nutrition(al)?\s*(information|values|facts|declaration)|typical values|reference intake|dietary information|allergy information|health\s*(and|&)?\s*safety|preparation and (safety|usage)|country of origin|manufacturer'?s? address/i.exec(t);
   if (HARD) t = t.slice(0, HARD.index);
