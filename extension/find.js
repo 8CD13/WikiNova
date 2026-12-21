@@ -12,6 +12,7 @@ var wikinovaFind = function () {
   };
   const found = [];
   const add = (t, bonus) => {
+    if (/ingredients?\s*:/i.test(t)) bonus += 100; // a labelled list beats surrounding text
     t = wikinovaTidy(t);
     t = t.replace(LEAD, "").replace(/^\s*ingredients?(\s*(and|&)\s*(allergens?|allergy)(\s+(information|advice))?)?\s*:?\s*/i, "").trim();
     if (t.length < 10 || t.length > 12000) return;
@@ -41,9 +42,12 @@ var wikinovaFind = function () {
 var wikinovaTidy = function (t) {
   const outside = (s, i) => { let d = 0; for (let k = 0; k < i; k++) { if (s[k] === "(" || s[k] === "[") d++; else if ((s[k] === ")" || s[k] === "]") && d) d--; } return !d; };
   // everything from here on belongs to another section
-  const END = /nutrition(al)?\s*(information|values|facts|declaration|table)|\bnutrition\b(?=\s*(each|typical|per|energy))|typical values|\benergy\s*\(?\s*k(j|cal)|reference intake|\beach (serving|pack|slice|portion)\b[^.]{0,40}\bcontains\b|storage( instructions| advice| information)?\s*:|\bstore in\b|\bstorage\b(?=\s+(keep|store))|keep refrigerated|preparation (instructions|guidelines)|cooking instructions|additives?\s+free from|\bfree from (artificial|msg|cereals|added)|allergy advice\s+free from|\blifestyle\s+(gluten|dairy|milk|egg|nut|suitable|vegetarian|vegan|halal|kosher|organic|free)|dietary (information|advice|lifestyle)/gi;
+  const END = /nutrition(al)?\s*(information|values|facts|declaration|table)|\bnutrition\b(?=\s*(each|typical|per|energy))|typical values|\benergy\s*\(?\s*k(j|cal)|reference intake|\beach (serving|pack|slice|portion)\b[^.]{0,40}\bcontains\b|storage( instructions| advice| information)?\s*:|\bstore in\b|\bstorage\b(?=\s+(keep|store))|keep refrigerated|allergy advice|preparation (instructions|guidelines)|cooking instructions|additives?\s+free from|\bfree from (artificial|msg|cereals|added)|allergy advice\s+free from|\blifestyle\s+(gluten|dairy|milk|egg|nut|suitable|vegetarian|vegan|halal|kosher|organic|free)|dietary (information|advice|lifestyle)/gi;
+  // an "Ingredients:" label marks where the list starts: descriptions and nutrition tables before it are dropped
+  const label = /ingredients?\s*:\s*/i.exec(t);
+  if (label) t = t.slice(label.index + label[0].length);
   // headings that are never part of an ingredients list: cut there even if a bracket was left open
-  const HARD = /nutrition(al)?\s*(information|values|facts|declaration)|typical values|reference intake|dietary information|allergy information/i.exec(t);
+  const HARD = /nutrition(al)?\s*(information|values|facts|declaration)|typical values|reference intake|dietary information|allergy information|health\s*(and|&)?\s*safety|preparation and (safety|usage)|country of origin|manufacturer'?s? address/i.exec(t);
   if (HARD) t = t.slice(0, HARD.index);
   for (const m of t.matchAll(END)) if (m.index > 10 && outside(t, m.index)) { t = t.slice(0, m.index); break; }
   // notes that can sit between or after lists: remove just that sentence

@@ -17,7 +17,7 @@
     b.textContent = "Decode with WikiNova";
     b.style.cssText = "all:initial;cursor:pointer;padding:9px 16px;border-radius:999px;background:linear-gradient(95deg,#c4301f,#ff8a4c);color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4)";
     b.addEventListener("mousedown", (e) => e.preventDefault()); // keep the highlight
-    b.addEventListener("click", () => { try { chrome.runtime.sendMessage({ wikinovaDecode: t }); } catch (e) {} hide(); });
+    b.addEventListener("click", () => { try { chrome.runtime.sendMessage({ wikinovaDecode: wikinovaTidy(t) || t }); } catch (e) {} hide(); });
     root.append(b);
     document.documentElement.append(host);
   }

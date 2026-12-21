@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WikiNova label decoder",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Highlight an ingredients list, or press the toolbar button, to decode its additives on WikiNova.",
   "icons": {
     "16": "icon16.png",
@@ -34,6 +34,7 @@
         "https://*.wikinova.uk/*"
       ],
       "js": [
+        "find.js",
         "selection.js"
       ]
     },

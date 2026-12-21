@@ -1,3 +1,4 @@
+importScripts("find.js"); // for wikinovaTidy
 // Opens the WikiNova decoder with the text in the URL fragment (the part after #, which is not sent to the server).
 const decode = async (text) => {
   const url = "https://wikinova.uk/decoder#t=" + encodeURIComponent(text.slice(0, 12000));
@@ -18,7 +19,7 @@ chrome.runtime.onMessage.addListener((m, sender) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => chrome.contextMenus.create({ id: "wn", title: "Decode with WikiNova", contexts: ["selection"] }));
-chrome.contextMenus.onClicked.addListener((info) => { if (info.selectionText) decode(info.selectionText); });
+chrome.contextMenus.onClicked.addListener((info) => { if (info.selectionText) decode(wikinovaTidy(info.selectionText) || info.selectionText); });
 
 const SHOPS = /^https:\/\/([a-z0-9-]+\.)*(marksandspencer\.com|ocado\.com|tesco\.com|sainsburys\.co\.uk|asda\.com|aldi\.co\.uk|lidl\.co\.uk|morrisons\.com|coop\.co\.uk|waitrose\.com)\//;
 
