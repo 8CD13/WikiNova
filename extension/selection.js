@@ -2,7 +2,7 @@
 (() => {
   let host = null;
   const hide = () => { if (host) { host.remove(); host = null; } };
-  const looksLikeList = (t) => t.length >= 12 && t.length <= 6000 && ((t.match(/[,;\u2022]/g) || []).length >= 2 || /ingredients?\s*[:\-]|\bE\s?\d{3}/i.test(t));
+  const looksLikeList = (t) => t.length >= 12 && t.length <= 12000 && ((t.match(/[,;\u00b7\u2022]/g) || []).length >= 2 || /ingredients?\s*[:\-]|\bE\s?\d{3}/i.test(t));
   function show() {
     const s = window.getSelection(), t = String(s || "").trim();
     hide();

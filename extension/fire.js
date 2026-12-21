@@ -4,23 +4,32 @@
   const host = document.createElement("div");
   host.style.cssText = "position:fixed;right:22px;bottom:22px;z-index:2147483646";
   const root = host.attachShadow({ mode: "closed" });
+  const icon = (d, n) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  // the ring is turned with transform: custom animated properties don't work inside an extension's shadow root
   root.innerHTML = `<style>
-    @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg }
-    button { all: unset; position: relative; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; cursor: pointer; color: #fff; isolation: isolate }
-    button::before, button i { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -2; background: conic-gradient(from var(--a), #c4301f, #ffc766 18%, #c4301f 38%, #ff8a4c 55%, #ffc766 75%, #c4301f); animation: spin 5s linear infinite }
-    button i { inset: -5px; z-index: -3; filter: blur(12px); opacity: .6 }
-    button::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; z-index: -1; background: #1d1310 }
-    button:hover::after { background: #38231a }
+    div { display: flex; align-items: center; gap: 12px }
+    button { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #fff; isolation: isolate }
     button:focus-visible { outline: 2px solid #ffc766; outline-offset: 4px }
-    @keyframes spin { to { --a: 360deg } }
-    @media (prefers-reduced-motion: reduce) { button::before, button i { animation: none } }
+    .nav { width: 44px; height: 44px; background: #1d1310; border: 1px solid rgba(255,226,200,.22); box-shadow: 0 8px 22px rgba(0,0,0,.4) }
+    .nav:hover { background: #38231a }
+    .fire { width: 62px; height: 62px }
+    .fire::before, .fire i { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -2; background: conic-gradient(#c4301f, #ffc766 18%, #c4301f 38%, #ff8a4c 55%, #ffc766 75%, #c4301f); animation: spin 5s linear infinite }
+    .fire i { inset: -5px; z-index: -3; filter: blur(12px); opacity: .6 }
+    .fire::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; z-index: -1; background: #1d1310 }
+    .fire:hover::after { background: #38231a }
+    @keyframes spin { to { transform: rotate(360deg) } }
+    @media (prefers-reduced-motion: reduce) { .fire::before, .fire i { animation: none } }
   </style>
-  <button type="button" title="Decode this product's ingredients with WikiNova" aria-label="Decode this product's ingredients with WikiNova"><i></i>
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-  </button>`;
-  root.querySelector("button").addEventListener("click", () => {
-    const text = wikinovaFind();
-    if (!text) return wikinovaNotice("No ingredients list found here. Open a product page (and its Ingredients section), or highlight the list and press again.");
+  <div>
+    <button type="button" class="nav" data-a="back" title="Back a page" aria-label="Back a page">${icon('<path d="M15 5l-7 7 7 7"/>', 20)}</button>
+    <button type="button" class="nav" data-a="fwd" title="Forward a page" aria-label="Forward a page">${icon('<path d="M9 5l7 7-7 7"/>', 20)}</button>
+    <button type="button" class="fire" title="Decode this product's ingredients with WikiNova" aria-label="Decode this product's ingredients with WikiNova"><i></i>${icon('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 26)}</button>
+  </div>`;
+  root.querySelector('[data-a="back"]').addEventListener("click", () => history.back());
+  root.querySelector('[data-a="fwd"]').addEventListener("click", () => history.forward());
+  root.querySelector(".fire").addEventListener("click", async () => {
+    const text = await wikinovaFindDeep();
+    if (!text) return wikinovaNotice("No ingredients list found here. Open a product page, or highlight the list and press again.");
     try { chrome.runtime.sendMessage({ wikinovaDecode: text }); }
     catch (e) { wikinovaNotice("The extension was updated. Refresh this page and try again."); }
   });
