@@ -15,8 +15,7 @@ const decode = async (text) => {
 chrome.runtime.onMessage.addListener((m, sender) => {
   if (m && m.wikinovaClose && sender.tab) return void chrome.tabs.remove(sender.tab.id);
   if (!m || !m.wikinovaDecode) return;
-  // the supermarket page is closed once the decoder has opened (scan button only, never for highlighted text)
-  decode(m.wikinovaDecode).then((ok) => { if (ok && m.close && sender.tab) chrome.tabs.remove(sender.tab.id); });
+  decode(m.wikinovaDecode);
 });
 
 chrome.runtime.onInstalled.addListener(async () => {
@@ -37,7 +36,9 @@ chrome.action.onClicked.addListener(async (tab) => {
     const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => wikinovaFindDeep() });
     if (r && r.result) {
       chrome.action.setBadgeText({ tabId: tab.id, text: "" });
-      if ((await decode(r.result)) && SHOPS.test(tab.url || "")) chrome.tabs.remove(tab.id);
+      // on a supermarket page the decoder opens beside the shop; anywhere else it opens in a new tab
+      if (SHOPS.test(tab.url || "")) await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: (t) => wikinovaSplit(t), args: [r.result] });
+      else await decode(r.result);
       return;
     }
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => wikinovaNotice("No ingredients list found on this page. Highlight it, then press the WikiNova button again.") });

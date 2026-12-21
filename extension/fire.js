@@ -34,8 +34,11 @@
   root.querySelector(".fire").addEventListener("click", async () => {
     const text = await wikinovaFindDeep();
     if (!text) return wikinovaNotice("No ingredients list found here. Open a product page, or highlight the list and press again.");
-    try { chrome.runtime.sendMessage({ wikinovaDecode: text, close: true }); }
+    try { wikinovaSplit(text); }
     catch (e) { wikinovaNotice("The extension was updated. Refresh this page and try again."); }
   });
   document.documentElement.append(host);
+  // while the decoder is open, keep these buttons on the shop's half
+  new MutationObserver(() => { host.style.right = document.documentElement.getAttribute("data-wn-split") === "half" ? "calc(50% + 22px)" : "22px"; })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-wn-split"] });
 })();
