@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WikiNova label decoder",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Decode ingredients lists on WikiNova, and reject cookie banners and pop-ups while you browse.",
   "icons": {
     "16": "icon16.png",

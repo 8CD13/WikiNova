@@ -12,6 +12,12 @@ var wikinovaFind = function (doc) {
     return (c.textContent || "").replace(/\s+/g, " ").trim();
   };
   const found = [];
+  // With no "Ingredients" heading to go on, a block must be shaped like a list, not a description or product details
+  const listLike = (t) => {
+    const items = t.replace(/\([^()]*\)|\[[^\]]*\]/g, "").split(/[,;]/);
+    const words = items.reduce((n, x) => n + x.trim().split(/\s+/).length, 0);
+    return items.length >= 4 && words / items.length <= 4 && !/\b(the|our|your|you|we|is|are|was|this|these|with|enjoy|perfect|delicious)\b|£|\bper\b|pack size/i.test(t);
+  };
   const add = (t, bonus) => {
     if (/ingredients?\s*:/i.test(t)) bonus += 100; // a labelled list beats surrounding text
     t = wikinovaTidy(t);
@@ -42,7 +48,7 @@ var wikinovaFind = function (doc) {
       if (el.querySelector("p,div,li,table,ul,ol,h1,h2,h3,h4") || el.closest("nav,header,footer,script,style")) continue;
       const t = text(el);
       if (t.length < 30 || t.length > 6000 || (t.match(/,/g) || []).length < 3) continue;
-      if ((t.match(/\bE\s?\d{3}|\(\d+(\.\d+)?%\)|flour|sugar|salt|water|\boil\b|milk|emulsifier|preservative|starch|flavouring|acid/gi) || []).length >= 3) add(t, 0);
+      if ((t.match(/\bE\s?\d{3}|\(\d+(\.\d+)?%\)|flour|sugar|salt|water|\boil\b|milk|emulsifier|preservative|starch|flavouring|acid/gi) || []).length >= 3 && listLike(t)) add(t, 0);
     }
   }
   found.sort((a, b) => b.s - a.s);
