@@ -42,6 +42,9 @@ var wikinovaTidy = function (t) {
   const outside = (s, i) => { let d = 0; for (let k = 0; k < i; k++) { if (s[k] === "(" || s[k] === "[") d++; else if ((s[k] === ")" || s[k] === "]") && d) d--; } return !d; };
   // everything from here on belongs to another section
   const END = /nutrition(al)?\s*(information|values|facts|declaration|table)|\bnutrition\b(?=\s*(each|typical|per|energy))|typical values|\benergy\s*\(?\s*k(j|cal)|reference intake|\beach (serving|pack|slice|portion)\b[^.]{0,40}\bcontains\b|storage( instructions| advice| information)?\s*:|\bstore in\b|\bstorage\b(?=\s+(keep|store))|keep refrigerated|preparation (instructions|guidelines)|cooking instructions|additives?\s+free from|\bfree from (artificial|msg|cereals|added)|allergy advice\s+free from|\blifestyle\s+(gluten|dairy|milk|egg|nut|suitable|vegetarian|vegan|halal|kosher|organic|free)|dietary (information|advice|lifestyle)/gi;
+  // headings that are never part of an ingredients list: cut there even if a bracket was left open
+  const HARD = /nutrition(al)?\s*(information|values|facts|declaration)|typical values|reference intake|dietary information|allergy information/i.exec(t);
+  if (HARD) t = t.slice(0, HARD.index);
   for (const m of t.matchAll(END)) if (m.index > 10 && outside(t, m.index)) { t = t.slice(0, m.index); break; }
   // notes that can sit between or after lists: remove just that sentence
   const NOTE = /(for allergens?\b|allergens?,? (advice|information)|allergy (advice|information)|see (the )?ingredients (highlighted |listed |shown )?in bold|not suitable for|(may|also) contains?\b|contains alcohol|contains\s*:|suitable for (vegetarians|vegans)|(made|produced|packed) in a\b|warning\s*:|although every care)[^.!]*([.!]+|$)/gi;
