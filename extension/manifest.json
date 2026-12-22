@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "WikiNova label decoder",
-  "version": "2.4.0",
-  "description": "Decode ingredients lists with WikiNova, with cookie banners and pop-ups cleared on supermarket sites.",
+  "version": "2.5.0",
+  "description": "Decode ingredients lists with WikiNova, with cookie banners and pop-ups cleared on supermarket and restaurant sites.",
   "icons": {
     "16": "icon16.png",
     "48": "icon48.png",
@@ -48,7 +48,24 @@
         "https://*.asda.com/*",
         "https://*.morrisons.com/*",
         "https://*.coop.co.uk/*",
-        "https://*.waitrose.com/*"
+        "https://*.waitrose.com/*",
+        "https://*.mcdonalds.com/*",
+        "https://*.pret.co.uk/*",
+        "https://*.jdwetherspoon.com/*",
+        "https://*.starbucks.co.uk/*",
+        "https://*.subway.com/*",
+        "https://*.kfc.co.uk/*",
+        "https://*.fiveguys.co.uk/*",
+        "https://*.dominos.co.uk/*",
+        "https://*.papajohns.co.uk/*",
+        "https://*.pizzaexpress.com/*",
+        "https://*.nandos.co.uk/*",
+        "https://*.chipotle.co.uk/*",
+        "https://*.leon.co/*",
+        "https://*.caffenero.com/*",
+        "https://*.yosushi.com/*",
+        "https://*.zizzi.co.uk/*",
+        "https://menus.tenkites.com/yosushi/*"
       ],
       "js": [
         "clean.js"
@@ -64,7 +81,24 @@
         "https://*.asda.com/*",
         "https://*.morrisons.com/*",
         "https://*.coop.co.uk/*",
-        "https://*.waitrose.com/*"
+        "https://*.waitrose.com/*",
+        "https://*.mcdonalds.com/*",
+        "https://*.pret.co.uk/*",
+        "https://*.jdwetherspoon.com/*",
+        "https://*.starbucks.co.uk/*",
+        "https://*.subway.com/*",
+        "https://*.kfc.co.uk/*",
+        "https://*.fiveguys.co.uk/*",
+        "https://*.dominos.co.uk/*",
+        "https://*.papajohns.co.uk/*",
+        "https://*.pizzaexpress.com/*",
+        "https://*.nandos.co.uk/*",
+        "https://*.chipotle.co.uk/*",
+        "https://*.leon.co/*",
+        "https://*.caffenero.com/*",
+        "https://*.yosushi.com/*",
+        "https://*.zizzi.co.uk/*",
+        "https://menus.tenkites.com/yosushi/*"
       ],
       "js": [
         "find.js",
@@ -95,7 +129,24 @@
         "https://*.asda.com/*",
         "https://*.morrisons.com/*",
         "https://*.coop.co.uk/*",
-        "https://*.waitrose.com/*"
+        "https://*.waitrose.com/*",
+        "https://*.mcdonalds.com/*",
+        "https://*.pret.co.uk/*",
+        "https://*.jdwetherspoon.com/*",
+        "https://*.starbucks.co.uk/*",
+        "https://*.subway.com/*",
+        "https://*.kfc.co.uk/*",
+        "https://*.fiveguys.co.uk/*",
+        "https://*.dominos.co.uk/*",
+        "https://*.papajohns.co.uk/*",
+        "https://*.pizzaexpress.com/*",
+        "https://*.nandos.co.uk/*",
+        "https://*.chipotle.co.uk/*",
+        "https://*.leon.co/*",
+        "https://*.caffenero.com/*",
+        "https://*.yosushi.com/*",
+        "https://*.zizzi.co.uk/*",
+        "https://menus.tenkites.com/*"
       ]
     }
   ]

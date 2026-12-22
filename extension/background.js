@@ -26,11 +26,11 @@ chrome.runtime.onInstalled.addListener(async () => {
   const { noClean } = await chrome.storage.local.get("noClean");
   await chrome.contextMenus.removeAll();
   chrome.contextMenus.create({ id: "wn", title: "Decode with WikiNova", contexts: ["selection"] });
-  chrome.contextMenus.create({ id: "clean", title: "Clear cookie banners and pop-ups on supermarket sites", type: "checkbox", checked: !noClean, contexts: ["action"] });
+  chrome.contextMenus.create({ id: "clean", title: "Clear cookie banners and pop-ups on supermarket and restaurant sites", type: "checkbox", checked: !noClean, contexts: ["action"] });
 });
 chrome.contextMenus.onClicked.addListener((info) => { if (info.menuItemId === "clean") return chrome.storage.local.set({ noClean: !info.checked }); if (info.selectionText) decode(wikinovaTidy(info.selectionText) || info.selectionText); });
 
-const SHOPS = /^https:\/\/([a-z0-9-]+\.)*(marksandspencer\.com|ocado\.com|tesco\.com|sainsburys\.co\.uk|asda\.com|morrisons\.com|coop\.co\.uk|waitrose\.com)\//;
+const SHOPS = /^https:\/\/([a-z0-9-]+\.)*(marksandspencer\.com|ocado\.com|tesco\.com|sainsburys\.co\.uk|asda\.com|morrisons\.com|coop\.co\.uk|waitrose\.com|mcdonalds\.com|pret\.co\.uk|jdwetherspoon\.com|starbucks\.co\.uk|subway\.com|kfc\.co\.uk|fiveguys\.co\.uk|dominos\.co\.uk|papajohns\.co\.uk|pizzaexpress\.com|nandos\.co\.uk|chipotle\.co\.uk|leon\.co|caffenero\.com|yosushi\.com|zizzi\.co\.uk)\/|^https:\/\/menus\.tenkites\.com\/yosushi\//;
 
 // Toolbar button: use the highlighted text if there is any, otherwise look for an ingredients list on the page.
 chrome.action.onClicked.addListener(async (tab) => {
