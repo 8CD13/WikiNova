@@ -13,8 +13,8 @@ const CL = [["AVOID", 0, 44], ["LIMIT", 45, 59], ["BE AWARE", 60, 84], ["SAFE", 
 const calc = b => Math.round(Math.max(0, (b.c == null ? 100 : b.c) - [...b.h, b.u, b.e, b.a, ...(b.x || []).map(r => r.slice(1))].reduce((s, r) => s + r[1], 0)));
 const clip = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…";
 const NOVA = { 1: "unprocessed or minimally processed", 2: "a processed culinary ingredient", 3: "a processed food", 4: "ultra-processed" };
-// Long names get shorter titles so Google does not cut them mid-word.
-const title = a => [`${a.name} (${a.e}): Health Effects, Safety Score and Wiki | WikiNova`, `${a.name} (${a.e}): Health Effects and Wiki | WikiNova`, `${a.name}: Health Effects and Wiki | WikiNova`, `${a.name} health effects | WikiNova`].find(t => t.length <= 66) || `${a.name} | WikiNova`;
+const title = a => `${a.name} ${a.e}: safety, health effects and evidence | WikiNova`;
+const upfAns = a => a.n == 4 ? `Yes: ${a.name} is a NOVA 4 marker, so foods containing it count as ultra-processed.` : a.n ? `No: ${a.name} has a NOVA ${a.n} association, not the NOVA 4 marker of ultra-processed food.` : `No: ${a.name} is not UPF-associated.`;
 const out = { items: {}, pages: {}, order: [] };
 for (const a of D) {
   const b = B[a.slug];
@@ -25,7 +25,8 @@ for (const a of D) {
   out.items[a.slug] = {
     n: a.name, e: a.e, s, band, al: a.al, nova: a.n || 0,
     t: title(a),
-    d: clip(`${a.name} (${a.e}) health effects and safety: WikiNova scores it ${s}/100 (${band.toLowerCase()}). ${what} A plain-English wiki with the research behind the score.`, 158),
+    d: clip(`Is ${a.name} UPF? ${a.n == 4 ? "Yes, it is a NOVA 4 marker of ultra-processed food." : "No, it is not a NOVA 4 marker."} Safety, health effects and evidence: WikiNova score ${s}/100.`, 175),
+    u: upfAns(a),
     ov: a.ov, sn: b.sn || "", nv: nova, rel: (a.rel || []).filter(r => B[r]).slice(0, 6),
   };
   out.order.push(a.slug);

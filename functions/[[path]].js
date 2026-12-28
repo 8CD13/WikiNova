@@ -13,7 +13,7 @@ function additiveBody(slug, a) {
   return `<div class="w"><article>
 <h1>${esc(a.n)} (${esc(a.e)})</h1>
 <p>${esc(a.n)} health effects: WikiNova scores it <strong>${a.s}/100 (${esc(a.band.toLowerCase())})</strong>. ${esc(a.nv.charAt(0).toUpperCase() + a.nv.slice(1))}. ${esc(a.sn)}</p>
-${a.al.length ? `<p>Also known as: ${esc(a.al.join(", "))}.</p>` : ""}${facts}
+${a.al.length ? `<p>Also known as: ${esc(a.al.join(", "))}.</p>` : ""}<h2>Is ${esc(a.n)} UPF?</h2><p>${esc(a.u)}</p>${facts}
 ${rel ? `<h2>Related additives</h2><ul>${rel}</ul>` : ""}
 <p><a href="/database">Browse all ${SEO.order.length} additives</a> · <a href="/score">How scores work</a> · <a href="/nova">UPFs and NOVA</a></p>
 </article></div>`;
