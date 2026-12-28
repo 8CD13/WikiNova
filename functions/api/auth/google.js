@@ -11,8 +11,9 @@ export async function onRequestGet({ request, env }) {
     state,
     prompt: "select_account"
   });
-  return new Response(null, {
-    status: 302,
-    headers: { location: "https://accounts.google.com/o/oauth2/v2/auth?" + p, "set-cookie": cookie("wn_oauth", state, 600), "cache-control": "no-store" }
-  });
+  const headers = new Headers({ location: "https://accounts.google.com/o/oauth2/v2/auth?" + p, "cache-control": "no-store" });
+  headers.append("set-cookie", cookie("wn_oauth", state, 600));
+  const vetted = url.searchParams.get("next") === "vetted";
+  headers.append("set-cookie", cookie("wn_next", vetted ? "vetted" : "", vetted ? 600 : 0));
+  return new Response(null, { status: 302, headers });
 }

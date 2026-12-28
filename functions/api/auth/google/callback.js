@@ -1,11 +1,13 @@
 // GET /api/auth/google/callback -> finishes sign-in, creates/updates the user, sets the session cookie.
-import { getCookie, cookie, createSession, rand, COOKIE } from "../../../_lib/session.js";
+import { getCookie, cookie, createSession, sessionCookie, rand } from "../../../_lib/session.js";
 const bad = (m) => new Response(m, { status: 400, headers: { "cache-control": "no-store" } });
 export async function onRequestGet({ request, env }) {
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.DB) return new Response("Sign-in is not configured", { status: 503 });
   const url = new URL(request.url);
   const code = url.searchParams.get("code"), state = url.searchParams.get("state");
-  if (url.searchParams.get("error")) return Response.redirect(url.origin + "/?signin=cancelled", 302);
+  // Sign-in started on Vetted goes back there. Only this fixed address: never one taken from the request.
+  const home = getCookie(request, "wn_next") === "vetted" ? "https://vetted.wikinova.uk" : url.origin;
+  if (url.searchParams.get("error")) return Response.redirect(home + "/?signin=cancelled", 302);
   if (!code || !state || state !== getCookie(request, "wn_oauth")) return bad("Sign-in failed (state mismatch). Please try again.");
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -38,8 +40,9 @@ export async function onRequestGet({ request, env }) {
   }
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now).run();
   const s = await createSession(env, u.id);
-  const h = new Headers({ location: url.origin + "/?signin=ok", "cache-control": "no-store" });
-  h.append("set-cookie", cookie(COOKIE, s.token, s.maxAge));
+  const h = new Headers({ location: home + "/?signin=ok", "cache-control": "no-store" });
+  h.append("set-cookie", sessionCookie(request, s.token, s.maxAge));
+  h.append("set-cookie", cookie("wn_next", "", 0));
   h.append("set-cookie", cookie("wn_oauth", "", 0));
   return new Response(null, { status: 302, headers: h });
 }

@@ -1,6 +1,7 @@
 // Shared helpers for account sessions (Cloudflare Pages Functions + D1).
 // Needs: D1 binding "DB". Sessions are random 256-bit tokens; only their SHA-256 hash is stored.
-export const COOKIE = "wn_s";
+export const COOKIE = "wn_s";      // the original cookie, this host only
+export const SSO = "wn_sso";       // covers wikinova.uk and its subdomains, so Vetted shares the sign-in
 const DAYS = 30;
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -14,6 +15,12 @@ export const getCookie = (req, name) => {
 };
 export const cookie = (name, val, maxAge) =>
   `${name}=${encodeURIComponent(val)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+const onDomain = (req) => /(^|\.)wikinova\.uk$/.test(new URL(req.url).hostname);
+export const sessionCookie = (req, token, maxAge) =>
+  onDomain(req) ? cookie(SSO, token, maxAge) + "; Domain=wikinova.uk" : cookie(COOKIE, token, maxAge);
+// Set-Cookie headers that sign this browser out.
+export const clearCookies = (req) => [cookie(COOKIE, "", 0), ...(onDomain(req) ? [cookie(SSO, "", 0) + "; Domain=wikinova.uk"] : [])];
+export const tokens = (req) => [getCookie(req, SSO), getCookie(req, COOKIE)].filter(Boolean);
 export async function createSession(env, userId) {
   const token = rand(32), exp = Math.floor(Date.now() / 1000) + DAYS * 86400;
   await env.DB.prepare("INSERT INTO sessions (id_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(await sha256(token), userId, exp).run();
@@ -22,8 +29,11 @@ export async function createSession(env, userId) {
 // Returns { id, email, name, username, avatar, changedAt } or null.
 // Falls back to the original columns if migrate_002_profile.sql has not been run yet.
 export async function getUser(env, req) {
-  const t = getCookie(req, COOKIE);
-  if (!t || !env.DB) return null;
+  if (!env.DB) return null;
+  for (const t of tokens(req)) { const u = await userFor(env, t); if (u) return u; }
+  return null;
+}
+async function userFor(env, t) {
   const now = Math.floor(Date.now() / 1000), h = await sha256(t);
   try {
     const r = await env.DB.prepare(
