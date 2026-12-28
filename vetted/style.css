@@ -54,3 +54,4 @@ input{flex:1;min-width:200px;padding:11px 16px;border-radius:999px;border:1px so
 details summary{cursor:pointer;font-weight:600}
 footer{max-width:760px;margin:0 auto;padding:24px 18px 48px;border-top:1px solid var(--line);color:var(--ink3);font-size:.85rem}
 @media(max-width:480px){.nb{padding:8px 12px}.nb a[data-p]{padding:4px 7px;font-size:.82rem}}
+.pw{width:1em;height:1em;fill:currentColor;vertical-align:-.12em}

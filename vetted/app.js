@@ -3,6 +3,8 @@
 const app = document.getElementById("app");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const PAW = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="6" cy="14" rx="3.4" ry="4.4"/><ellipse cx="12" cy="7" rx="3.4" ry="4.6"/><ellipse cx="20" cy="7" rx="3.4" ry="4.6"/><ellipse cx="26" cy="14" rx="3.4" ry="4.4"/><path d="M16 14c5 0 10 6.5 10 11 0 3.5-3 4.5-5 3.5s-3-1.500-5-1.500-3 .5-5 1.500-5 0-5-3.500c0-4.500 5-11 10-11z"/></svg>';
+const icon = word => PAW.replace('aria-hidden="true"', `class="pw" role="img" aria-label="${word}"`);
+const withIcons = html => html.replace(/\bpaws?\b/g, icon);
 const PARTS = [["nutrition", "Nutrition", 4], ["transparency", "Transparency", 2], ["concern", "Ingredients of concern", 2], ["brand", "Brand record", 2]];
 let scanner = null;
 
@@ -11,7 +13,7 @@ function stopScan() {
 }
 
 function home() {
-  app.innerHTML = `<header class="hero"><h1>What\u2019s really in the bowl?</h1><p class="lede">Scan a dog food barcode for a score out of 10 paws, based on evidence rather than the front of the pack.</p></header>
+  app.innerHTML = `<header class="hero"><h1>What\u2019s really in the bowl?</h1><p class="lede">Scan a dog food barcode for a score out of 10 ${icon("paws")}, based on evidence rather than the front of the pack.</p></header>
   <section class="glass card">
     <div class="cam" id="cam" hidden><video id="video" muted playsinline></video><i></i></div>
     <div class="row"><button class="btn" id="scan">Scan a barcode</button><button class="btn ghost" id="stop" hidden>Stop camera</button></div>
@@ -19,7 +21,7 @@ function home() {
     <form class="row" id="manual"><label class="sr" for="code">Barcode number</label><input id="code" inputmode="numeric" placeholder="Or type the barcode number" autocomplete="off"><button class="btn ghost">Look up</button></form>
   </section>
   <h2>Try an example</h2><p class="dim">These products and brands are invented, to show how scoring works.</p>
-  <div class="grid">${Object.entries(DEMOS).map(([id, p]) => { const r = score(p); return `<a class="glass tile" href="#/p/${id}"><b>${esc(p.name)}</b><span class="pill ${r.grade}">${r.paws} / 10 paws</span></a>`; }).join("")}</div>`;
+  <div class="grid">${Object.entries(DEMOS).map(([id, p]) => { const r = score(p); return `<a class="glass tile" href="#/p/${id}"><b>${esc(p.name)}</b><span class="pill ${r.grade}">${r.paws} / 10 ${icon("paws")}</span></a>`; }).join("")}</div>`;
   document.getElementById("scan").onclick = startScan;
   document.getElementById("stop").onclick = () => render();
   document.getElementById("manual").onsubmit = e => {
@@ -88,7 +90,7 @@ function result(p, code) {
   const r = score(p);
   const line = e => `<li class="${e.level}"><b>${esc(e.title)}</b><span>${esc(e.text)}</span><small>Evidence: ${esc(e.strength)}${e.page ? ` \u00b7 <a href="#/learn/${e.page}">Read more</a>` : ""}</small></li>`;
   const top = r.scored ? `<div class="paws ${r.grade}" role="img" aria-label="${r.paws} out of 10 paws">${Array.from({ length: 10 }, (_, i) => `<span class="${i < r.paws ? "on" : ""}">${PAW}</span>`).join("")}</div>
-    <p class="big ${r.grade}">${r.paws} out of 10 paws</p><p class="dim">Confidence: <b>${r.confidence}</b></p>${r.cap ? `<p class="cap">${esc(r.cap)}</p>` : ""}`
+    <p class="big ${r.grade}">${r.paws} out of 10 ${icon("paws")}</p><p class="dim">Confidence: <b>${r.confidence}</b></p>${r.cap ? `<p class="cap">${withIcons(esc(r.cap))}</p>` : ""}`
     : `<p class="big">Not enough information</p>`;
   app.innerHTML = `<header class="hero"><p class="dim">${esc(p.brandName || "Unknown brand")}</p><h1>${esc(p.name)}</h1>${p.image ? `<img class="shot" src="${esc(p.image)}" alt="">` : ""}</header>
   <section class="glass card center">${top}</section>
@@ -132,12 +134,12 @@ function learn(slug) {
 }
 
 function method() {
-  app.innerHTML = `<header class="hero"><h1>How paws work</h1><p class="lede">Method ${Vetted.VERSION}. This is a prototype: the weights are our own judgement and no vet has reviewed them.</p></header><article>
-  <p><span class="pill green">6 to 10 paws</span> <span class="pill orange">4 to 5</span> <span class="pill red">0 to 3</span></p>
-  <h2>Four parts</h2><ul class="plain"><li><b>Nutrition, 4 paws.</b> Protein and fat with the water taken out, and whether the food is complete. It does not yet check vitamins or minerals.</li>
-  <li><b>Transparency, 2 paws.</b> Whether ingredients are named and amounts given.</li><li><b>Ingredients of concern, 2 paws.</b> Things with evidence against them.</li>
-  <li><b>Brand record, 2 paws.</b> Sourced events. Their weight halves every four years, and halves again if they predate a change of owner or approach. An unresearched brand gets 1.</li></ul>
-  <h2>Limits</h2><ul class="plain"><li>One very poor part caps the total at 3 paws.</li><li>Two very poor parts cap it at 2.</li><li>Anything toxic to dogs caps it at 1.</li></ul>
+  app.innerHTML = `<header class="hero"><h1>How ${icon("paws")} work</h1><p class="lede">Method ${Vetted.VERSION}. This is a prototype: the weights are our own judgement and no vet has reviewed them.</p></header><article>
+  <p><span class="pill green">6 to 10 ${icon("paws")}</span> <span class="pill orange">4 to 5</span> <span class="pill red">0 to 3</span></p>
+  <h2>Four parts</h2><ul class="plain"><li><b>Nutrition, 4 ${icon("paws")}.</b> Protein and fat with the water taken out, and whether the food is complete. It does not yet check vitamins or minerals.</li>
+  <li><b>Transparency, 2 ${icon("paws")}.</b> Whether ingredients are named and amounts given.</li><li><b>Ingredients of concern, 2 ${icon("paws")}.</b> Things with evidence against them.</li>
+  <li><b>Brand record, 2 ${icon("paws")}.</b> Sourced events. Their weight halves every four years, and halves again if they predate a change of owner or approach. An unresearched brand gets 1.</li></ul>
+  <h2>Limits</h2><ul class="plain"><li>One very poor part caps the total at 3 ${icon("paws")}.</li><li>Two very poor parts cap it at 2.</li><li>Anything toxic to dogs caps it at 1.</li></ul>
   <h2>Confidence</h2><ul class="plain"><li><b>Low:</b> little more than an ingredient list.</li><li><b>Medium:</b> ingredients and nutrient figures.</li><li><b>Strong:</b> those, plus a researched brand.</li><li><b>Excellent:</b> all of that, checked against the pack by us.</li></ul>
   <p class="dim">Vetted is not veterinary advice. Ask your vet about your dog\u2019s diet.</p></article>`;
 }
