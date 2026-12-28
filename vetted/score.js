@@ -1,7 +1,7 @@
 /* Vetted scoring: pure functions, shared by the page and test.js. Method version is shown to users. */
 (function (g) {
 "use strict";
-const VERSION = "0.1";
+const VERSION = "0.2";
 const NOW = new Date().getFullYear();
 
 /* Foods toxic to dogs. Any match caps the whole score in the red. */
@@ -10,7 +10,6 @@ const TOXIC = [
   [/\b(grapes?(?![\s-]?seed)|raisins?|sultanas?|currants?)\b/i, "Grapes or dried vine fruit", "Linked to kidney injury, with no known safe amount."],
   [/\b(chocolate|cocoa)\b/i, "Chocolate or cocoa", "Contains theobromine, which dogs clear very slowly."],
   [/\bonions?\b/i, "Onion", "Can damage red blood cells."],
-  [/\bgarlic\b/i, "Garlic", "Can damage red blood cells. Risk depends on the amount, which packs rarely state."],
   [/\bmacadamias?\b/i, "Macadamia", "Can cause weakness, vomiting and tremors."]
 ];
 
@@ -80,6 +79,13 @@ function score(p, now) {
   const toxic = TOXIC.filter(t => t[0].test(clean));
   toxic.forEach(t => { add("concern", "red", `${t[1]}: toxic to dogs`, t[2], "Strong", "toxic"); c = 0; });
   CONCERN.forEach(([re, cost, level, strength, title, text, page]) => { if (re.test(clean)) { c -= cost; add("concern", level, title, text, strength, page); } });
+  /* Garlic: harm needs a large dose (roughly 15 to 30 g per kg of body weight in studies), so a trace is not toxic; high in the list is a concern. */
+  if (/\bgarlic\b/i.test(clean)) {
+    const top = clean.replace(/\([^)]*\)/g, "").split(/[,;]/).slice(0, 5).join(",");
+    const high = /\bgarlic\b/i.test(top);
+    c -= high ? 1 : .25;
+    add("concern", high ? "red" : "orange", high ? "Garlic high in the list" : "Garlic", high ? "A large share of garlic could harm a dog\u2019s red blood cells." : "A small amount is generally not thought to harm dogs. Harm needs a large dose, and packs rarely state the amount.", "Limited", "garlic");
+  }
   const first = ing.split(/[,;(]/).slice(0, 1).join("") + "," + ing.replace(/\([^)]*\)/g, "").split(/[,;]/).slice(0, 4).join(",");
   if (/grain[\s-]?free/i.test((p.name || "") + " " + claims.join(" ")) && /\b(peas?|lentils?|chickpeas?|pulses?|legumes?)\b/i.test(first)) {
     c -= .5; add("concern", "orange", "Grain-free with pulses high in the list", "The US FDA has investigated reports of heart disease with diets like this. No cause has been proven.", "Limited", "grain-free");
@@ -120,16 +126,17 @@ function score(p, now) {
   /* Caps: one really bad part limits the total, two limit it further, toxic ingredients most. */
   const bad = [];
   if (haveNut && !p.treat && parts.nutrition <= 1) bad.push("nutrition");
-  if (parts.transparency <= .5) bad.push("transparency");
   if (parts.concern <= .5) bad.push("ingredients of concern");
   if (b.known && parts.brand <= .5) bad.push("brand record");
 
   const raw = Math.round(parts.nutrition + parts.transparency + parts.concern + parts.brand);
   let paws = raw, cap = null;
-  const limit = toxic.length ? 1 : bad.length >= 2 ? 2 : bad.length === 1 ? 3 : 10;
+  const vague = parts.transparency <= .5;   // very vague or suspect labelling: capped at 7, not counted towards the 3 and 2 limits
+  const limit = toxic.length ? 1 : bad.length >= 2 ? 2 : bad.length === 1 ? 3 : vague ? 7 : 10;
   if (raw > limit) {
     paws = limit;
     cap = toxic.length ? `Limited to ${limit} paw because it contains something toxic to dogs.` : `Limited to ${limit} paws because of very poor ${bad.join(" and ")}.`;
+    if (!toxic.length && !bad.length) cap = "Limited to 7 paws because the labelling is very vague or suspect.";
   }
 
   let confidence = "Low";

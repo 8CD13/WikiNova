@@ -58,7 +58,7 @@ const PAGES = {
     body: ["A complete food is formulated to provide everything a dog needs at the stated amount.",
       "A complementary food, including many treats and toppers, must be fed alongside something else."], sources: [FEDIAF] },
   toxic: { title: "Foods toxic to dogs", blurb: "If your dog has eaten one of these, ring a vet now.", says: "Real fruit. Human grade.",
-    body: ["Xylitol, grapes and raisins, chocolate and cocoa, onion, garlic and macadamia nuts can all harm dogs.",
+    body: ["Xylitol, grapes and raisins, chocolate and cocoa, onion and macadamia nuts can all harm dogs. Garlic can too, but only in large amounts, so a trace is marked down rather than treated as toxic.",
       "Any of these in an ingredient list puts a food in the red, however good the rest is.",
       "If your dog has eaten something on this list, contact a vet straight away without waiting for symptoms."], sources: [MSD] }
 };

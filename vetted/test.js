@@ -24,4 +24,8 @@ assert.strictEqual(run({ name: "x", ingredients: good.ingredients }).confidence,
 const old = BRANDS["Old Mill (example)"];
 assert.ok(V.brandScore(old, 2026).score > V.brandScore({ events: old.events }, 2026).score, "ownership change softens history");
 assert.ok(V.brandScore(old, 2030).score > V.brandScore(old, 2026).score, "history fades");
+const vag = run({ ...good, ingredients: "Meat and animal derivatives, cereals, oils and fats, EC permitted additives" });
+assert.ok(vag.paws <= 7 && /vague/.test(vag.cap || ""), "labelling cap 7");
+assert.ok(!run({ ...good, ingredients: good.ingredients + ", garlic" }).evidence.some(e => /toxic/.test(e.title)), "garlic not toxic");
+assert.ok(run({ ...good, ingredients: good.ingredients + ", garlic" }).paws > 1, "garlic trace does not cap at 1");
 console.log("all tests passed");

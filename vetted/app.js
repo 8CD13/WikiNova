@@ -139,9 +139,9 @@ function method() {
   <h2>Four parts</h2><ul class="plain"><li><b>Nutrition, 4 ${icon("paws")}.</b> Protein and fat with the water taken out, and whether the food is complete. It does not yet check vitamins or minerals.</li>
   <li><b>Transparency, 2 ${icon("paws")}.</b> Whether ingredients are named and amounts given.</li><li><b>Ingredients of concern, 2 ${icon("paws")}.</b> Things with evidence against them.</li>
   <li><b>Brand record, 2 ${icon("paws")}.</b> Sourced events. Their weight halves every four years, and halves again if they predate a change of owner or approach. An unresearched brand gets 1.</li></ul>
-  <h2>Limits</h2><ul class="plain"><li>One very poor part caps the total at 3 ${icon("paws")}.</li><li>Two very poor parts cap it at 2.</li><li>Anything toxic to dogs caps it at 1.</li></ul>
+  <h2>Limits</h2><ul class="plain"><li>One very poor part caps the total at 3 ${icon("paws")}.</li><li>Two very poor parts cap it at 2.</li><li>Very vague or suspect labelling caps it at 7, so it can still be green if everything else is perfect.</li><li>Anything toxic to dogs caps it at 1.</li></ul>
   <h2>Confidence</h2><ul class="plain"><li><b>Low:</b> little more than an ingredient list.</li><li><b>Medium:</b> ingredients and nutrient figures.</li><li><b>Strong:</b> those, plus a researched brand.</li><li><b>Excellent:</b> all of that, checked against the pack by us.</li></ul>
-  <p class="dim">Vetted is not veterinary advice. Ask your vet about your dog\u2019s diet.</p></article>`;
+  <p class="dim">Vetted is not affiliated with any vet or veterinary body, and no vet is involved. The name is only a play on words. Vetted is not veterinary advice. Ask your vet about your dog\u2019s diet.</p></article>`;
 }
 
 function render() {
