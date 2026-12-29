@@ -1,4 +1,4 @@
-// Shared helpers for account sessions (Cloudflare Pages Functions + D1).
+// Shared helpers for account sessions (Cloudflare Pages Functions + D1). Accounts are Forever Accounts, managed at 8cd.org.
 // Needs: D1 binding "DB". Sessions are random 256-bit tokens; only their SHA-256 hash is stored.
 export const COOKIE = "wn_s";      // the original cookie, this host only
 export const SSO = "wn_sso";       // covers wikinova.uk and its subdomains, so Vetted shares the sign-in
@@ -21,40 +21,30 @@ export const sessionCookie = (req, token, maxAge) =>
 // Set-Cookie headers that sign this browser out.
 export const clearCookies = (req) => [cookie(COOKIE, "", 0), ...(onDomain(req) ? [cookie(SSO, "", 0) + "; Domain=wikinova.uk"] : [])];
 export const tokens = (req) => [getCookie(req, SSO), getCookie(req, COOKIE)].filter(Boolean);
-export async function createSession(env, userId) {
-  const token = rand(32), exp = Math.floor(Date.now() / 1000) + DAYS * 86400;
-  await env.DB.prepare("INSERT INTO sessions (id_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(await sha256(token), userId, exp).run();
+// from: a used sso_codes row. Its family ties this session to the Forever sign-in, so signing out of one ends them all.
+export async function createSession(env, from) {
+  const token = rand(32), t = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("INSERT INTO sessions (id_hash, user_id, expires_at, family, app, device, created_at) VALUES (?, ?, ?, ?, 'wikinova', ?, ?)")
+    .bind(await sha256(token), from.user_id, t + DAYS * 86400, from.family, from.device, t).run();
   return { token, maxAge: DAYS * 86400 };
 }
-// Returns { id, email, name, username, avatar, changedAt } or null.
-// Falls back to the original columns if migrate_002_profile.sql has not been run yet.
+// Ends a session and every other one from the same Forever sign-in.
+export async function endSession(env, token) {
+  const h = await sha256(token);
+  await env.DB.prepare("DELETE FROM sessions WHERE id_hash = ?1 OR family = (SELECT family FROM sessions WHERE id_hash = ?1)").bind(h).run();
+}
+// Returns { id, email, name, username, avatar, avatarImg } or null.
 export async function getUser(env, req) {
   if (!env.DB) return null;
-  for (const t of tokens(req)) { const u = await userFor(env, t); if (u) return u; }
+  for (const t of tokens(req)) {
+    const u = await env.DB.prepare(
+      "SELECT u.id, u.email, u.name, u.username, u.avatar, u.avatar_img AS avatarImg FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?"
+    ).bind(await sha256(t), Math.floor(Date.now() / 1000)).first();
+    if (u) return u;
+  }
   return null;
 }
-async function userFor(env, t) {
-  const now = Math.floor(Date.now() / 1000), h = await sha256(t);
-  try {
-    const r = await env.DB.prepare(
-      "SELECT u.id, u.email, u.name, u.username, u.avatar, u.avatar_img AS avatarImg, u.username_changed_at AS changedAt FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?"
-    ).bind(h, now).first();
-    return r || null;
-  } catch {
-   try {
-    const r = await env.DB.prepare(
-      "SELECT u.id, u.email, u.name, u.username, u.avatar, u.username_changed_at AS changedAt FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?"
-    ).bind(h, now).first();
-    return r || null;
-   } catch {
-    const r = await env.DB.prepare(
-      "SELECT u.id, u.email, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?"
-    ).bind(h, now).first();
-    return r ? { ...r, username: null, avatar: null, changedAt: null } : null;
-   }
-  }
-}
-export const publicUser = (u) => ({ email: u.email, name: u.name, username: u.username || null, avatar: u.avatar || null, img: u.avatarImg || null, changedAt: u.changedAt || null });
+export const publicUser = (u) => ({ email: u.email, name: u.name, username: u.username || null, avatar: u.avatar || null, img: u.avatarImg || null });
 // Reject cross-site state-changing requests.
 export const sameOrigin = (req) => {
   const o = req.headers.get("origin");
