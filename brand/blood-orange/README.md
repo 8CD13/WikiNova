@@ -1,6 +1,6 @@
 # Blood Orange logo: instructions for Claude Code
 
-The WikiNova logo with the same shape and facets, in Blood Orange. These files are ready to use but **not live yet**. When Connor asks for the swap, follow the steps below. `preview.png` shows the old and new logos side by side.
+The WikiNova logo with the same shape and facets, in Blood Orange. **Live since 30 December 2026.** The steps below are how the swap was made, for the next time. `preview.png` shows the old and new logos side by side.
 
 ## 1. Replace these files
 
