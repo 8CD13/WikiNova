@@ -1,0 +1,43 @@
+# Blood Orange logo: instructions for Claude Code
+
+The WikiNova logo with the same shape and facets, in Blood Orange. These files are ready to use but **not live yet**. When Connor asks for the swap, follow the steps below. `preview.png` shows the old and new logos side by side.
+
+## 1. Replace these files
+
+Each new file has the same name, size and format as the one it replaces, so no HTML, manifest or code needs to change.
+
+| Copy from `brand/blood-orange/` | Over | Used for |
+|---|---|---|
+| `icon-192.png` | `icon-192.png` | Top bar logo, browser icon, search engine data in `index.html` |
+| `favicon.ico` | `favicon.ico` | Browser tab (16, 32 and 48 pixels) |
+| `favicon-48.png` | `favicon-48.png` | Search results icon |
+| `apple-touch-icon.png` | `apple-touch-icon.png` | iPhone and iPad home screen |
+| `og-image.png` | `og-image.png` | Picture shown when a link is shared |
+| `wikinova-logo.png` | `wikinova-logo.png` | Full logo with text, for light backgrounds |
+| `extension/icon16.png`, `icon48.png`, `icon128.png` | the same names in `extension/` | Browser extension |
+
+From the root of the repo:
+
+```sh
+cp brand/blood-orange/*.png brand/blood-orange/favicon.ico .
+rm preview.png
+cp brand/blood-orange/extension/*.png extension/
+```
+
+## 2. Rebuild the extension zip
+
+`WikiNova-extension.zip` holds a copy of everything in `extension/`, with the files at the top level of the zip (no folder inside). Rebuild it so that it has the new icons.
+
+## 3. Check
+
+- `git status` lists nine changed images and the zip, and nothing else.
+- The top bar logo looks right on the page in light and dark, and on a phone-sized screen.
+- Browsers keep old icons for a while, so check the tab icon in a private window.
+
+## Keep in mind
+
+- Do not redraw, recolour, stretch or flatten the logo. For any other size, export it from `svg/`.
+- `svg/wikinova-icon.svg` is the icon alone, `wikinova-icon-square.svg` is the same on a square, and the two `wikinova-logo-on-…` files have the text.
+- Text colours: on light, WIKI `#2A2A2A` and NOVA `#E01B24`. On dark, WIKI `#FFFFFF` and NOVA `#EE5A29`.
+- The rest of the site's colours stay as they are unless Connor asks.
+- Forever Hub (repo 8CD13/ForeverHub) has its own copy at `public/icons/wikinova.png`, 192 pixels. It can take the same `icon-192.png`. Vetted's `public/wikinova-mark.png` is a one-colour mark and does not change.
