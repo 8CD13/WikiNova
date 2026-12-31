@@ -38,6 +38,6 @@ cp brand/blood-orange/extension/*.png extension/
 
 - Do not redraw, recolour, stretch or flatten the logo. For any other size, export it from `svg/`. The SVGs blend the colours with a blur filter: browsers draw it correctly, but some drawing apps do not, so use a PNG there.
 - `svg/wikinova-icon.svg` is the icon alone, `wikinova-icon-square.svg` is the same on a square, and the two `wikinova-logo-on-…` files have the text.
-- Text colours: on light, WIKI `#2A2A2A` and NOVA `#E01B24`. On dark, WIKI `#FFFFFF` and NOVA `#EE5A29`.
+- Text colours: WIKI is `#2A2A2A` on light and `#FFFFFF` on dark (`#F5F3EB` in `og-image.png`). NOVA is the Blood Orange gradient, identical on every background: left to right from the edge of the N to the edge of the A, `#FFA82E` 0%, `#EE5A29` 42%, `#E22426` 66%, `#E01B24` 80%, `#E63E28` 90%, `#F47A30` 100%.
 - The rest of the site's colours stay as they are unless Connor asks.
 - Forever Hub (repo 8CD13/ForeverHub) has its own copy at `public/icons/wikinova.png`, 192 pixels. It can take the same `icon-192.png`. Vetted's `public/wikinova-mark.png` is a one-colour mark and does not change.
