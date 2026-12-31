@@ -1,6 +1,6 @@
 # Blood Orange logo: instructions for Claude Code
 
-The WikiNova logo with the same shape and facets, in Blood Orange. **Live since 30 December 2026.** The steps below are how the swap was made, for the next time. `preview.png` shows the old and new logos side by side.
+The WikiNova logo in Blood Orange: the same shape as the original, with the folds melted together into soft light and dark (Connor's choice, 31 December 2026, replacing the version with separate facets). The steps below are how the swap was made, for the next time. `preview.png` shows the version with facets beside the new one.
 
 ## 1. Replace these files
 
@@ -36,7 +36,7 @@ cp brand/blood-orange/extension/*.png extension/
 
 ## Keep in mind
 
-- Do not redraw, recolour, stretch or flatten the logo. For any other size, export it from `svg/`.
+- Do not redraw, recolour, stretch or flatten the logo. For any other size, export it from `svg/`. The SVGs blend the colours with a blur filter: browsers draw it correctly, but some drawing apps do not, so use a PNG there.
 - `svg/wikinova-icon.svg` is the icon alone, `wikinova-icon-square.svg` is the same on a square, and the two `wikinova-logo-on-…` files have the text.
 - Text colours: on light, WIKI `#2A2A2A` and NOVA `#E01B24`. On dark, WIKI `#FFFFFF` and NOVA `#EE5A29`.
 - The rest of the site's colours stay as they are unless Connor asks.
