@@ -4,7 +4,7 @@ The WikiNova logo in Blood Orange: the same shape as the original, with the fold
 
 ## 1. Replace these files
 
-Each new file has the same name, size and format as the one it replaces, so no HTML, manifest or code needs to change.
+Each new file has the same name, size and format as the one it replaces, so only the `?v=` numbers on the icon links in `index.html` need raising (browsers keep the old files for four hours).
 
 | Copy from `brand/blood-orange/` | Over | Used for |
 |---|---|---|
@@ -40,4 +40,4 @@ cp brand/blood-orange/extension/*.png extension/
 - `svg/wikinova-icon.svg` is the icon alone, `wikinova-icon-square.svg` is the same on a square, and the two `wikinova-logo-on-…` files have the text.
 - Text colours: WIKI is `#2A2A2A` on light and `#FFFFFF` on dark (`#F5F3EB` in `og-image.png`). NOVA is the Blood Orange gradient, identical on every background: left to right from the edge of the N to the edge of the A, `#FFA82E` 0%, `#EE5A29` 42%, `#E22426` 66%, `#E01B24` 80%, `#E63E28` 90%, `#F47A30` 100%.
 - The rest of the site's colours stay as they are unless Connor asks.
-- Forever Hub (repo 8CD13/ForeverHub) has its own copy at `public/icons/wikinova.png`, 192 pixels. It can take the same `icon-192.png`. Vetted's `public/wikinova-mark.png` is a one-colour mark and does not change.
+- Two other sites have copies. Forever Hub (repo 8CD13/ForeverHub): `public/icons/wikinova.png` is `icon-192.png` and `public/icons/wikinova.svg` is `svg/wikinova-icon.svg`; then run `node arrive/make.mjs` there, which updates `arrive.js` here. Vetted: `public/wikinova-icon.svg`, for its corner button, is also `svg/wikinova-icon.svg`.
