@@ -1,4 +1,4 @@
-// GET /api/auth/start -> asks Forever Hub (8cd.org) who this is. The answer comes back to ./callback.js.
+// GET /api/auth/start -> asks Forever (8cd.org) who this is. The answer comes back to ./callback.js.
 import { rand, cookie } from "../../_lib/session.js";
 export function onRequestGet() {
   const state = rand(16);

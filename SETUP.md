@@ -7,8 +7,8 @@
 6. Ads: set ADS.client and ADS.slot near the top of the script once AdSense approves wikinova.uk.
 
 ## Accounts (Forever Accounts)
-Accounts are Forever Accounts. Sign-in, profiles and deletion live on Forever Hub (https://8cd.org, repo 8CD13/ForeverHub); its README explains how sign-in works.
-- The Pages project needs the D1 database `wikinova` bound as `DB` (Settings > Bindings). Forever Hub and Vetted use the same database.
+Accounts are Forever Accounts. Sign-in, profiles and deletion live on Forever (https://8cd.org, repo 8CD13/ForeverHub); its README explains how sign-in works.
+- The Pages project needs the D1 database `wikinova` bound as `DB` (Settings > Bindings). Forever and Vetted use the same database.
 - `functions/api/auth/start.js` sends people to the Hub; `callback.js` swaps the code they return with for a WikiNova session.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are no longer used here: they belong to the Hub.
 - Fresh database: run `schema.sql`, `migrate_002_profile.sql` and `migrate_003_avatar_image.sql`, then the Hub's `migrate_001_forever.sql`.

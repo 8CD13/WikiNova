@@ -1,4 +1,4 @@
-// GET /api/auth/callback?code=&state= -> swaps Forever Hub's single-use code for a WikiNova session.
+// GET /api/auth/callback?code=&state= -> swaps Forever's single-use code for a WikiNova session.
 import { getCookie, cookie, createSession, sessionCookie, sha256 } from "../../_lib/session.js";
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams, code = q.get("code"), state = q.get("state");

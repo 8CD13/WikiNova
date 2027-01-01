@@ -4,7 +4,7 @@
 const fs = require("fs");
 const lines = fs.readFileSync("index.html", "utf8").split(/\r?\n/);
 const at = p => lines.findIndex(l => l.startsWith(p));
-let D, B, PM; const HOME = "WikiNova - A Food and Nutrition Archive";
+let D, B, PM; const HOME = "WikiNova • A Food and Nutrition Archive";
 const d0 = at("const D=["), d1 = lines.findIndex((l, i) => i > d0 && l === "];");
 eval(lines.slice(d0, d1 + 1).join("\n").replace(/^const D=/, "D="));
 eval(lines[at("const B=")].replace(/^const B=/, "B="));
@@ -13,7 +13,7 @@ const CL = [["AVOID", 0, 44], ["LIMIT", 45, 59], ["BE AWARE", 60, 84], ["SAFE", 
 const calc = b => Math.round(Math.max(0, (b.c == null ? 100 : b.c) - [...b.h, b.u, b.e, b.a, ...(b.x || []).map(r => r.slice(1))].reduce((s, r) => s + r[1], 0)));
 const clip = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…";
 const NOVA = { 1: "unprocessed or minimally processed", 2: "a processed culinary ingredient", 3: "a processed food", 4: "ultra-processed" };
-const title = a => `${a.name} ${a.e}: safety, health effects and evidence | WikiNova`;
+const title = a => `${a.name} ${a.e} • safety, health effects and evidence • WikiNova`;
 const upfAns = a => a.n == 4 ? `Yes: ${a.name} is a NOVA 4 marker, so foods containing it count as ultra-processed.` : a.n ? `No: ${a.name} has a NOVA ${a.n} association, not the NOVA 4 marker of ultra-processed food.` : `No: ${a.name} is not UPF-associated.`;
 const out = { items: {}, pages: {}, order: [] };
 for (const a of D) {
