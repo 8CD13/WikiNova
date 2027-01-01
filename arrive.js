@@ -1,4 +1,4 @@
-// The second half of Forever's opening animation. Made by ForeverHub's arrive/make.mjs: change it there, not here.
+// The second half of Forever's opening animation. Made by Forever's arrive/make.mjs: change it there, not here.
 // The page's head loads this only for someone who has just come from 8cd.org. It starts as the Hub's last frame, then lets the page through.
 (() => {
   const nav = performance.getEntriesByType("navigation")[0], html = document.documentElement;
